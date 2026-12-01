@@ -1,0 +1,35 @@
+{
+  "step": "plan-assets",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Signed out (is_authorized=false): AI-generated models, images, and RSG tokens are unavailable until sign-in; all meshes are precise parametric lab-ware and are planned for the code-authored MeshBuilder/primitive backend (backend_hint) at exact real-world dimensions.",
+    "No sfx or music entries: the design brief puts 'Voice and sound' out of scope (overrides the 2-3 SFX default).",
+    "Tubes are a separate mesh (43 instances) rather than baked into TubeRack so each tube can glow individually; well markers (WellRing, WellDot) are separate meshes instanced per well; wells are not drawn for future wells per the brief."
+  ],
+  "retries": 0,
+  "tier": "interactive",
+  "theme": {
+    "style": "realistic, clean, minimal, matte",
+    "palette": "white and pale grey lab plastic, translucent clear tubes, soft cyan highlight ring, warm amber tube glow, red error flash, light near-white text; avoid black or very dark surfaces (additive display)",
+    "mood": "calm, precise, clinical"
+  },
+  "assets": [
+    { "type": "mesh", "name": "Bench", "description": "Wide flat rectangular lab bench top slab lying face-up, smooth pale grey matte surface with slightly rounded edges, simple and uncluttered, labelled in scene as preview stand-in", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 60, "y": 2, "z": 40 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "Plate", "description": "Standard 96-well ELISA microplate lying flat face-up, white translucent plastic rectangle with rounded corners and a raised rim, 8 rows by 12 columns of round wells on 9 mm pitch, small A-H and 1-12 edge markings", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 12.8, "y": 1.4, "z": 8.5 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "TubeRack", "description": "Compact low rectangular lab tube rack, pale grey plastic block with six rows of eight round holes on 1 cm pitch, last row holding only three holes, open top holes, plain matte finish", "animate": "no", "rest": "upright", "target_size_cm": { "x": 9, "y": 2.5, "z": 7 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "Tube", "description": "Small slim lab sample tube standing upright, clear translucent plastic cylinder with rounded bottom and a pale snap cap on top, plain and unlabeled, glows amber when highlighted", "animate": "no", "rest": "upright", "target_size_cm": { "x": 0.8, "y": 4, "z": 0.8 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "Pipette", "description": "Single-channel lab micropipette, about 25 cm long slender white and pale grey body with a thumb plunger button at the top, finger hook, tapered shaft ending in a clear conical disposable tip, marked tip point", "animate": "no", "rest": "held", "target_size_cm": { "x": 3, "y": 3, "z": 25 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "WellRing", "description": "Thin flat ring tile lying face-up with an open centre hole, soft glowing cyan, outer diameter matching one 9 mm plate well, very low relief", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 0.9, "y": 0.05, "z": 0.9 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "WellDot", "description": "Small flat filled circular disc tile lying face-up, soft light cyan-white, marks a completed well, very low relief", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 0.45, "y": 0.05, "z": 0.45 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "RackArrow", "description": "Small flat arrow-shaped tile lying face-up, chevron head with short shaft, light amber, points sideways toward the tube rack, very low relief", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 1.5, "y": 0.05, "z": 1.0 }, "backend_hint": "meshbuilder" },
+    { "type": "icon", "name": "check", "description": "Done button icon (dispense into lit well)" },
+    { "type": "icon", "name": "restart_alt", "description": "Start a new plate button icon" },
+    { "type": "ui", "name": "WellLitUI", "description": "Bench-level world-space text and buttons: step label beside plate, status/instruction line, Done button, Start a new plate button. Light text, no dark panels.", "elements": [
+      { "element": "hud-panel", "name": "stepLabel", "description": "Flat label on bench just past plate's right edge, level with lit well row, tilted toward eyes, ~1 cm light text; also shows wrong-well and look-back messages", "labels": ["Standard · 1:76800 · 94 of 94", "Sample 2 · 1:1200 · 46 of 94", "QC 1 · 89 of 94", "That's D7. Next is D6.", "next: D6"], "container": "none" },
+      { "element": "hud-panel", "name": "statusLine", "description": "Single line by the plate: fit instruction, fitted confirmation (2 s), end summary", "labels": ["Tap A1, then H12 to fit the plate.", "Plate fitted · 94 wells · CDC FINAL.TPL", "Plate loaded · 94 of 94 · 99 wrong wells"], "container": "none" },
+      { "element": "button", "name": "doneButton", "description": "~4 cm wide button on bench just in front of plate near edge, centred; backup dispense", "labels": ["Done"], "container": "none", "icon": "check" },
+      { "element": "button", "name": "newPlateButton", "description": "Small button replacing Done at end of run, starts hidden", "labels": ["Start a new plate"], "container": "none", "icon": "restart_alt", "exposes": ["showNewPlate()", "hideNewPlate()"] }
+    ]}
+  ]
+}

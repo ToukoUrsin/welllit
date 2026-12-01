@@ -1,0 +1,18 @@
+{
+  "step": "init",
+  "status": "ok",
+  "errors": [],
+  "deviations": [],
+  "retries": 0,
+  "project_ready": true,
+  "project_path": "C:/hk/lens/lens.esproj",
+  "sik_installed": true,
+  "uikit_installed": true,
+  "blockers": [],
+  "warnings": [
+    "isAuthorized=false: SPECS Text-to-3D, AI image generation, RSG tokens and publish need Lens Studio sign-in; FAST3D MCP is reachable",
+    "Blender CLI not found (C:/Program Files/Blender Foundation/Blender 4.2 has no blender.exe): voxel/rigged-GLB backend unavailable; animated content can be authored with MeshBuilder"
+  ],
+  "readiness": "projectPath=C:/hk/lens/lens.esproj, isAuthorized=false, targetPlatform=Spectacles, installedPackages=4, deviceTracking=World, sikInstalled=true, uikitInstalled=true, sikPrefab=true",
+  "node_version": "v26.13.1"
+}
