@@ -39,6 +39,9 @@ export interface WellLitSnapshot {
   arrowVisible: boolean;
   plateVisible: boolean;
   lastWrongWell: string | null;
+  /** Well a release would count for right now (pipette held, tip within the hit rule), else null. */
+  aimWell: string | null;
+  tipHeld: boolean;
 }
 
 @component
@@ -73,6 +76,8 @@ export class WellLitMain extends BaseScriptComponent {
   private plateVisibleOverride: boolean | null = null;
   private arrowVisible = false;
   private pulseCount = 0;
+  private tipHeld = false;
+  private aimWell: string | null = null;
   private lastDispenseResult: DispenseResult = "ignored";
   private fitTimer: DelayedCallbackEvent;
 
@@ -104,7 +109,12 @@ export class WellLitMain extends BaseScriptComponent {
   private onStart(): void {
     if (!this.refsOk) return;
     this.tipSource = this.previewPipette;
+    this.tipSource.onGrab.add(() => {
+      this.tipHeld = true;
+    });
     this.tipSource.onRelease.add((tip: vec3) => {
+      this.tipHeld = false;
+      this.setAim(null);
       this.lastDispenseResult = this.dispenseAt(tip);
     });
     this.plateView.onCornerTapped.add((id: string) => this.tapWell(id));
@@ -213,6 +223,8 @@ export class WellLitMain extends BaseScriptComponent {
       arrowVisible: this.arrowVisible,
       plateVisible: this.plateVisible,
       lastWrongWell: this.state.lastWrongWell,
+      aimWell: this.aimWell,
+      tipHeld: this.tipHeld,
     };
   }
 
@@ -291,6 +303,37 @@ export class WellLitMain extends BaseScriptComponent {
   private onUpdate(): void {
     if (!this.started) return;
     this.updateVisibility();
+    this.updateAim();
+  }
+
+  /** While the pipette is held, outline the well a release would count for (4.5 mm rule). */
+  private updateAim(): void {
+    let id: string | null = null;
+    if (this.tipHeld && this.state.phase === "running" && this.geometry.isFitted()) {
+      id = this.geometry.nearestWell(this.tipSource.getTipWorldPosition(), this.hitRadiusCm, this.maxTipHeightCm);
+    }
+    this.setAim(id);
+  }
+
+  private setAim(id: string | null): void {
+    if (id === this.aimWell) return;
+    this.aimWell = id;
+    const pos = id ? this.geometry.wellWorldPosition(id) : null;
+    this.plateView.setAimWell(pos);
+  }
+
+  /** Test hook: hold the preview pipette with its tip at worldPos (no release). Same path as a held drag. */
+  holdTipAt(worldPos: vec3): void {
+    if (!this.started) return;
+    this.previewPipette.moveTipTo(worldPos);
+    this.tipHeld = true;
+    this.updateAim();
+  }
+
+  /** Test hook: end a holdTipAt without dispensing. */
+  endHoldWithoutRelease(): void {
+    this.tipHeld = false;
+    this.setAim(null);
   }
 
   private updateVisibility(): void {

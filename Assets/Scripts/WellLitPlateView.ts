@@ -30,11 +30,13 @@ export class WellLitPlateView extends BaseScriptComponent {
   @input fitTargetH12: SceneObject;
   @input markersRoot: SceneObject;
   @input @allowUndefined baseMaterial: Material;
-  @input @widget(new ColorWidget()) ringColor: vec4 = new vec4(0.55, 0.95, 1.0, 1.0);
-  @input @widget(new ColorWidget()) dotColor: vec4 = new vec4(0.85, 0.98, 1.0, 1.0);
+  @input @widget(new ColorWidget()) ringColor: vec4 = new vec4(0.0, 0.88, 1.0, 1.0);
+  @input @widget(new ColorWidget()) dotColor: vec4 = new vec4(0.45, 0.82, 0.92, 1.0);
   @input @widget(new ColorWidget()) wrongColor: vec4 = new vec4(1.0, 0.32, 0.3, 1.0);
   @input @widget(new ColorWidget()) outlineColor: vec4 = new vec4(0.85, 0.88, 0.92, 1.0);
-  @input @widget(new ColorWidget()) rimColor: vec4 = new vec4(0.78, 0.84, 0.9, 1.0);
+  @input @widget(new ColorWidget()) rimColor: vec4 = new vec4(0.86, 0.88, 0.9, 1.0);
+  @input @widget(new ColorWidget()) haloColor: vec4 = new vec4(0.62, 0.93, 1.0, 1.0);
+  @input @widget(new ColorWidget()) aimColor: vec4 = new vec4(1.0, 0.72, 0.15, 1.0);
   @input showRims: boolean = true;
   @input debugLog: boolean = false;
 
@@ -43,6 +45,7 @@ export class WellLitPlateView extends BaseScriptComponent {
 
   private outlineObj: SceneObject = null;
   private nextRing: SceneObject = null;
+  private aimRing: SceneObject = null;
   private dots: SceneObject[] = [];
   private doneCount = 0;
   private wrongRing: SceneObject = null;
@@ -88,7 +91,7 @@ export class WellLitPlateView extends BaseScriptComponent {
         }
       }
       const rimMat = WellLitMeshKit.tintedMaterial(this.rimColor, this.baseMaterial);
-      const rims = WellLitMeshKit.addVisual(this.sceneObject, "WellRims", WellLitMeshKit.ringsAt(centers, 0.32, 0.4), rimMat);
+      const rims = WellLitMeshKit.addVisual(this.sceneObject, "WellRims", WellLitMeshKit.ringsAt(centers, 0.37, 0.4), rimMat);
       rims.getSceneObject().getTransform().setLocalPosition(new vec3(0, PLATE_TOP_LOCAL_Y + 0.01, 0));
 
       // Edge tick hints: 8 dots left of column 1, 12 above row A.
@@ -116,15 +119,42 @@ export class WellLitPlateView extends BaseScriptComponent {
     this.fitTargetH12.enabled = false;
 
     // 4. Markers.
+    // Lit well: bright thick ring + soft halo (~2x well size). Halo = two pale rings just below the
+    // ring, fading toward the plate colour; children of the ring so the look-back pulse scales them too.
     this.nextRing = WellLitMeshKit.addVisual(
       this.markersRoot,
       "NextWellRing",
-      WellLitMeshKit.ring(0.33, 0.45),
+      WellLitMeshKit.ring(0.22, 0.47),
       WellLitMeshKit.tintedMaterial(this.ringColor, this.baseMaterial)
     ).getSceneObject();
+    const haloInner = WellLitMeshKit.addVisual(
+      this.nextRing,
+      "NextWellHaloInner",
+      WellLitMeshKit.ring(0.47, 0.68),
+      WellLitMeshKit.tintedMaterial(this.haloColor, this.baseMaterial)
+    ).getSceneObject();
+    haloInner.getTransform().setLocalPosition(new vec3(0, -0.005, 0));
+    const h = this.haloColor;
+    const outerCol = new vec4(0.5 * h.r + 0.45, 0.5 * h.g + 0.47, 0.5 * h.b + 0.5, 1.0);
+    const haloOuter = WellLitMeshKit.addVisual(
+      this.nextRing,
+      "NextWellHaloOuter",
+      WellLitMeshKit.ring(0.68, 0.9),
+      WellLitMeshKit.tintedMaterial(outerCol, this.baseMaterial)
+    ).getSceneObject();
+    haloOuter.getTransform().setLocalPosition(new vec3(0, -0.01, 0));
     this.nextRing.enabled = false;
 
-    const dotMesh = WellLitMeshKit.disc(0.225);
+    // Aim outline: thin ring on the well a release would count for (shown only while held).
+    this.aimRing = WellLitMeshKit.addVisual(
+      this.markersRoot,
+      "AimWellOutline",
+      WellLitMeshKit.ring(0.4, 0.47),
+      WellLitMeshKit.tintedMaterial(this.aimColor, this.baseMaterial)
+    ).getSceneObject();
+    this.aimRing.enabled = false;
+
+    const dotMesh = WellLitMeshKit.disc(0.2);
     const dotMat = WellLitMeshKit.tintedMaterial(this.dotColor, this.baseMaterial);
     for (let i = 0; i < DOT_POOL; i++) {
       const d = WellLitMeshKit.addVisual(this.markersRoot, "DoneDot" + i, dotMesh, dotMat).getSceneObject();
@@ -289,6 +319,21 @@ export class WellLitPlateView extends BaseScriptComponent {
     }
     this.nextRing.getTransform().setWorldPosition(this.lifted(pos));
     this.nextRing.enabled = true;
+  }
+
+  /** Thin outline on the well a release would count for; null hides it. */
+  setAimWell(pos: vec3 | null): void {
+    if (!this.aimRing || isNull(this.aimRing)) return;
+    if (!pos) {
+      this.aimRing.enabled = false;
+      return;
+    }
+    this.aimRing.getTransform().setWorldPosition(new vec3(pos.x, pos.y + OVERLAY_LIFT_CM * 3, pos.z));
+    this.aimRing.enabled = true;
+  }
+
+  isAimVisible(): boolean {
+    return !!this.aimRing && !isNull(this.aimRing) && this.aimRing.enabled;
   }
 
   addDoneWell(pos: vec3): void {

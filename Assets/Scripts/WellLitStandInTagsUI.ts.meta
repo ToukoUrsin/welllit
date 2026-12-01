@@ -58,6 +58,6 @@
     - '// @input SceneObject[] tagHosts = {} {"hint":"Tag host SceneObjects (BenchTag, PlateTag, RackTag, PipetteTag)"}'
     - '// @input string tagText = "preview stand-in" {"hint":"Label shown on every tag"}'
     - '// @input bool startVisible = true {"hint":"Whether tags are visible at start"}'
-    - '// @input float tagTextSize = 60 {"hint":"Typography size (font units, not cm). Measured ~100 units per 1 cm cap height: 60 ~= 0.6 cm"}'
+    - '// @input float tagTextSize = 50 {"hint":"Typography size (font units, not cm). Measured ~100 units per 1 cm cap height: 50 ~= 0.5 cm"}'
     - '// @input float tagOpacity = 0.8 {"hint":"Label opacity (additive display: lower = subtler)"}'
     - '// @input float tagTiltDeg = -65 {"hint":"World X tilt in degrees so each tag lies on the bench tilted toward the eye"}'

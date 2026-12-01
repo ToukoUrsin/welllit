@@ -26,8 +26,8 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
   startVisible: boolean = true
 
   @input
-  @hint("Typography size (font units, not cm). Measured ~100 units per 1 cm cap height: 60 ~= 0.6 cm")
-  tagTextSize: number = 60
+  @hint("Typography size (font units, not cm). Measured ~100 units per 1 cm cap height: 50 ~= 0.5 cm")
+  tagTextSize: number = 50
 
   @input
   @hint("Label opacity (additive display: lower = subtler)")
@@ -37,10 +37,10 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
   @hint("World X tilt in degrees so each tag lies on the bench tilted toward the eye")
   tagTiltDeg: number = -65
 
-  private static readonly TAG_RECT = new vec2(8, 3.2)
+  private static readonly TAG_RECT = new vec2(5, 1.6)
   private static readonly TEXT_COLOR = new vec4(0.94, 0.97, 1.0, 1)
   // Lift so the tilted rect's lower half clears the bench surface.
-  private static readonly LIFT_CM = 0.75
+  private static readonly LIFT_CM = 0.15
   // Legacy serialized size from the first build (unreadable); treat as "use default".
   private static readonly LEGACY_SIZE = 16
 
@@ -64,7 +64,9 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
 
     const text = this.tagText && this.tagText.length > 0 ? this.tagText : "preview stand-in"
     const size =
-      this.tagTextSize > 0 && this.tagTextSize !== WellLitStandInTagsUI.LEGACY_SIZE ? this.tagTextSize : 60
+      this.tagTextSize > 0 && this.tagTextSize !== WellLitStandInTagsUI.LEGACY_SIZE && this.tagTextSize !== 60
+        ? this.tagTextSize
+        : 50
     const opacity = this.tagOpacity > 0 ? Math.min(1, this.tagOpacity) : 0.8
     const tilt = typeof this.tagTiltDeg === "number" && this.tagTiltDeg !== 0 ? this.tagTiltDeg : -65
     this.tagWorldRotation = quat.fromEulerAngles(tilt * MathUtils.DegToRad, 0, 0)

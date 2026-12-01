@@ -59,4 +59,4 @@
     - '// @input float rectWidth = 15 {"hint":"Label rect width in cm (wrap width for messages without the count pattern)."}'
     - '// @input float rectHeight = 3.6 {"hint":"Label rect height in cm (two lines)."}'
     - '// @input float xOffset {"hint":"Extra local X shift (cm) of the text start relative to the root origin."}'
-    - '// @input float maxWidthCm = 5.2 {"hint":"Max label block width in cm (gap between plate edge and resting pipette). Text is scaled down to fit."}'
+    - '// @input float maxWidthCm = 7.8 {"hint":"Max label block width in cm (gap between plate edge and resting pipette). Text is scaled down to fit."}'

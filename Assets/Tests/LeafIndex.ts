@@ -7,6 +7,7 @@ import {WellLitC3WrongWellScenario} from "./WellLitC3WrongWellScenario"
 import {WellLitC4LookAwayScenario} from "./WellLitC4LookAwayScenario"
 import {WellLitC4bCameraTurnScenario} from "./WellLitC4bCameraTurnScenario"
 import {WellLitC5WholePlateScenario} from "./WellLitC5WholePlateScenario"
+import {WellLitD1DesignScenario} from "./WellLitD1DesignScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -18,6 +19,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "c3-wrong-well", typename: WellLitC3WrongWellScenario.getTypeName()},
     {id: "c4-look-away", typename: WellLitC4LookAwayScenario.getTypeName()},
     {id: "c4b-camera-turn", typename: WellLitC4bCameraTurnScenario.getTypeName()},
-    {id: "c5-whole-plate",typename: WellLitC5WholePlateScenario.getTypeName()},
+    {id: "c5-whole-plate", typename: WellLitC5WholePlateScenario.getTypeName()},
+    {id: "d1-design-checks", typename: WellLitD1DesignScenario.getTypeName()},
   ]
 }

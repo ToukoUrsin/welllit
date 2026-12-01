@@ -8,14 +8,17 @@
 import { WellLitMeshKit } from "./WellLitMeshKit";
 import { COLORS, TUBE_COUNT, TUBES_PER_ROW, TUBE_PITCH_CM, RACK_SIZE_CM } from "./WellLitSceneContracts";
 
-const TUBE_RADIUS = 0.4;
+// Slim tubes with small caps on the 1 cm pitch, so the rack reads as a grid of separate tubes.
+const TUBE_RADIUS = 0.28;
 const TUBE_BODY_H = 3.5;
-const CAP_RADIUS = 0.45;
-const CAP_H = 0.5;
-const TUBE_TOP_Y = TUBE_BODY_H + CAP_H; // 4.0 above tube base
-const GLOW_SCALE = 1.08;
-const HOLE_INNER = 0.42;
-const HOLE_OUTER = 0.5;
+const CAP_RADIUS = 0.34;
+const CAP_H = 0.35;
+const TUBE_TOP_Y = TUBE_BODY_H + CAP_H; // 3.85 above tube base
+const GLOW_SCALE = 1.25;
+const HALO_INNER = 0.36;
+const HALO_OUTER = 0.62;
+const HOLE_INNER = 0.3;
+const HOLE_OUTER = 0.36;
 const HOLE_Y = 2.51;
 const ARROW_LIFT = 0.02;
 const FALLBACK_TUBES_LOCAL = new vec3(0, 0.5, 0);
@@ -27,8 +30,11 @@ export class WellLitRackView extends BaseScriptComponent {
   @input rackArrow: SceneObject;
   @input @allowUndefined arrowProxyMesh: SceneObject;
   @input @allowUndefined baseMaterial: Material;
-  @input @widget(new ColorWidget()) glowColor: vec4 = new vec4(1.0, 0.72, 0.28, 1.0);
-  @input @widget(new ColorWidget()) idleTubeColor: vec4 = new vec4(0.78, 0.86, 0.94, 1.0);
+  @input @widget(new ColorWidget()) glowColor: vec4 = new vec4(0.0, 0.88, 1.0, 1.0);
+  @input @widget(new ColorWidget()) idleTubeColor: vec4 = new vec4(0.86, 0.89, 0.93, 1.0);
+  @input @widget(new ColorWidget()) idleCapColor: vec4 = new vec4(0.6, 0.66, 0.74, 1.0);
+  @input @widget(new ColorWidget()) glowHaloColor: vec4 = new vec4(0.62, 0.93, 1.0, 1.0);
+  @input @widget(new ColorWidget()) rackColor: vec4 = new vec4(0.8, 0.83, 0.87, 1.0);
   @input @widget(new ColorWidget()) arrowColor: vec4 = new vec4(1.0, 0.78, 0.35, 1.0);
   @input showHoles: boolean = true;
   @input debugLog: boolean = false;
@@ -37,6 +43,8 @@ export class WellLitRackView extends BaseScriptComponent {
   private arrowObj: SceneObject = null;
   private tubes: SceneObject[] = [];
   private tubeMats: (Material | null)[] = [];
+  private capMats: (Material | null)[] = [];
+  private haloObj: SceneObject = null;
   private glowIndex = -1;
   private arrowVisible = false;
 
@@ -66,6 +74,7 @@ export class WellLitRackView extends BaseScriptComponent {
       this.arrowObj = a;
     }
 
+    this.recolorRack(self, base);
     this.buildTubes(base);
     if (this.showHoles) this.buildHoles(self, base);
     this.buildArrow(base);
@@ -134,10 +143,35 @@ export class WellLitRackView extends BaseScriptComponent {
       tube.getTransform().setLocalPosition(this.tubeLocal(r, i));
       const mat = WellLitMeshKit.tintedMaterial(this.idleTubeColor, base);
       WellLitMeshKit.addVisual(tube, "TubeBody", bodyMesh, mat);
-      const cap = WellLitMeshKit.addVisual(tube, "TubeCap", capMesh, mat);
+      const capMat = WellLitMeshKit.tintedMaterial(this.idleCapColor, base);
+      const cap = WellLitMeshKit.addVisual(tube, "TubeCap", capMesh, capMat);
       cap.getSceneObject().getTransform().setLocalPosition(new vec3(0, TUBE_BODY_H, 0));
       this.tubes.push(tube);
       this.tubeMats.push(mat);
+      this.capMats.push(capMat);
+    }
+    // Halo around the glowing tube, flat on the rack top (rack top is 2.5 cm above the rack root,
+    // tubes container is 0.5 cm above it -> 2.0 + a hair in tubes-local space).
+    const halo = WellLitMeshKit.addVisual(
+      this.tubesObj,
+      "TubeGlowHalo",
+      WellLitMeshKit.ring(HALO_INNER, HALO_OUTER),
+      WellLitMeshKit.tintedMaterial(this.glowHaloColor, base)
+    );
+    this.haloObj = halo.getSceneObject();
+    this.haloObj.enabled = false;
+  }
+
+  /** Pale grey rack body so the cyan glowing tube is the only strong colour in the rack. */
+  private recolorRack(self: SceneObject, base: Material | null): void {
+    for (let i = 0; i < self.getChildrenCount(); i++) {
+      const child = self.getChild(i);
+      if (child === this.tubesObj) continue;
+      const v = WellLitMeshKit.findVisual(child);
+      if (v && child.name.indexOf("Mesh") >= 0) {
+        const m = WellLitMeshKit.tintedMaterial(this.rackColor, base);
+        if (m) v.mainMaterial = m;
+      }
     }
   }
 
@@ -182,7 +216,16 @@ export class WellLitRackView extends BaseScriptComponent {
     if (!tube || isNull(tube)) return;
     const mat = this.tubeMats[index];
     if (mat) WellLitMeshKit.setMaterialColor(mat, glowing ? this.glowColor : this.idleTubeColor);
+    const capMat = this.capMats[index];
+    if (capMat) WellLitMeshKit.setMaterialColor(capMat, glowing ? this.glowColor : this.idleCapColor);
     const s = glowing ? GLOW_SCALE : 1.0;
     tube.getTransform().setLocalScale(new vec3(s, s, s));
+    if (this.haloObj && !isNull(this.haloObj)) {
+      if (glowing) {
+        const p = tube.getTransform().getLocalPosition();
+        this.haloObj.getTransform().setLocalPosition(new vec3(p.x, 2.02, p.z));
+      }
+      this.haloObj.enabled = glowing;
+    }
   }
 }

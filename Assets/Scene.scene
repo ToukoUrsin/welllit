@@ -1179,7 +1179,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 3.200000, z: 6.000000}
+    Position: {x: -3.400000, y: 0.100000, z: 9.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1264,8 +1264,9 @@
   Enabled: true
   ScriptAsset: !<reference> f921c54b-e3f8-45ad-acb8-d8ed1252e748
   ScriptInputsDefault:
-    glowColor: true
-    idleTubeColor: true
+    idleCapColor: true
+    glowHaloColor: true
+    rackColor: true
     arrowColor: true
     showHoles: true
     debugLog: true
@@ -1277,8 +1278,11 @@
       rackArrow: !<reference.SceneObject> 1f218394-4d4b-4977-aabc-b7ed0ad4b40e
       arrowProxyMesh: !<reference.SceneObject> 9e9ddad3-12db-4130-ad71-dde3bcb6e317
       baseMaterial: !<reference.Material> 7b76dcf8-1d6c-4a6d-a97f-b8c8983fa7e2
-      glowColor: !<Vec4> {x: 1.000000, y: 0.720000, z: 0.280000, w: 1.000000}
-      idleTubeColor: !<Vec4> {x: 0.780000, y: 0.860000, z: 0.940000, w: 1.000000}
+      glowColor: !<Vec4> {x: 0.000000, y: 0.880000, z: 1.000000, w: 1.000000}
+      idleTubeColor: !<Vec4> {x: 0.860000, y: 0.890000, z: 0.930000, w: 1.000000}
+      idleCapColor: !<Vec4> {x: 0.600000, y: 0.660000, z: 0.740000, w: 1.000000}
+      glowHaloColor: !<Vec4> {x: 0.620000, y: 0.930000, z: 1.000000, w: 1.000000}
+      rackColor: !<Vec4> {x: 0.800000, y: 0.830000, z: 0.870000, w: 1.000000}
       arrowColor: !<Vec4> {x: 1.000000, y: 0.780000, z: 0.350000, w: 1.000000}
       showHoles: true
       debugLog: false
@@ -1548,7 +1552,7 @@
         - !<reference> 57fb8f72-6a75-4b0c-9bd6-31755c475906
       tagText: preview stand-in
       startVisible: true
-      tagTextSize: !<float> 60.000000
+      tagTextSize: !<float> 50.000000
       tagOpacity: 0.800000
       tagTiltDeg: !<float> -65.000000
   ScriptTypes:
@@ -1898,7 +1902,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -22.000000, y: 0.000000, z: 15.000000}
+    Position: {x: -22.000000, y: -0.100000, z: 7.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2100,7 +2104,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 13.900000, y: -40.000000, z: -45.000000}
+    Position: {x: 17.200001, y: -40.000000, z: -45.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2178,11 +2182,10 @@
   Enabled: true
   ScriptAsset: !<reference> 4963059d-6e93-4c5a-a973-aa869e4d58c0
   ScriptInputsDefault:
-    ringColor: true
-    dotColor: true
     wrongColor: true
     outlineColor: true
-    rimColor: true
+    haloColor: true
+    aimColor: true
     showRims: true
     debugLog: true
   ScriptTypesDefault:
@@ -2194,11 +2197,13 @@
       fitTargetH12: !<reference.SceneObject> 2d1c6109-6e98-4eb2-801a-f2b445aa18ad
       markersRoot: !<reference.SceneObject> e0524ac4-042b-4fb1-b996-9941cce3acba
       baseMaterial: !<reference.Material> 7b76dcf8-1d6c-4a6d-a97f-b8c8983fa7e2
-      ringColor: !<Vec4> {x: 0.550000, y: 0.950000, z: 1.000000, w: 1.000000}
-      dotColor: !<Vec4> {x: 0.850000, y: 0.980000, z: 1.000000, w: 1.000000}
+      ringColor: !<Vec4> {x: 0.000000, y: 0.880000, z: 1.000000, w: 1.000000}
+      dotColor: !<Vec4> {x: 0.450000, y: 0.820000, z: 0.920000, w: 1.000000}
       wrongColor: !<Vec4> {x: 1.000000, y: 0.320000, z: 0.300000, w: 1.000000}
       outlineColor: !<Vec4> {x: 0.850000, y: 0.880000, z: 0.920000, w: 1.000000}
-      rimColor: !<Vec4> {x: 0.780000, y: 0.840000, z: 0.900000, w: 1.000000}
+      rimColor: !<Vec4> {x: 0.860000, y: 0.880000, z: 0.900000, w: 1.000000}
+      haloColor: !<Vec4> {x: 0.620000, y: 0.930000, z: 1.000000, w: 1.000000}
+      aimColor: !<Vec4> {x: 1.000000, y: 0.720000, z: 0.150000, w: 1.000000}
       showRims: true
       debugLog: false
   ScriptTypes:
@@ -2227,7 +2232,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -13.900000, y: 0.000000, z: 4.400000}
+    Position: {x: -13.900000, y: -0.100000, z: 4.900000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2652,7 +2657,6 @@
   ScriptInputsDefault:
     initialText: true
     xOffset: true
-    maxWidthCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2662,7 +2666,7 @@
       rectWidth: !<float> 15.000000
       rectHeight: 3.600000
       xOffset: !<float> 0.000000
-      maxWidthCm: 5.200000
+      maxWidthCm: 7.800000
   ScriptTypes:
     "":
       {}
@@ -2942,7 +2946,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -6.000000, y: 0.000000, z: 5.400000}
+    Position: {x: -4.700000, y: -0.100000, z: 5.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false

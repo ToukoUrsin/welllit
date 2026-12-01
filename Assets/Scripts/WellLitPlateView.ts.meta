@@ -29,11 +29,13 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    aimColor: false
     baseMaterial: false
     debugLog: false
     dotColor: false
     fitTargetA1: false
     fitTargetH12: false
+    haloColor: false
     markersRoot: false
     outlineColor: false
     outlineRoot: false
@@ -60,6 +62,8 @@
       wrongColor: !<Vec4> {x: 1.000000, y: 0.320000, z: 0.300000, w: 1.000000}
       outlineColor: !<Vec4> {x: 0.850000, y: 0.880000, z: 0.920000, w: 1.000000}
       rimColor: !<Vec4> {x: 0.780000, y: 0.840000, z: 0.900000, w: 1.000000}
+      haloColor: !<Vec4> {x: 0.620000, y: 0.930000, z: 1.000000, w: 1.000000}
+      aimColor: !<Vec4> {x: 1.000000, y: 0.720000, z: 0.150000, w: 1.000000}
       showRims: true
       debugLog: false
   ScriptTypes:
@@ -71,10 +75,12 @@
     - // @input SceneObject fitTargetH12
     - // @input SceneObject markersRoot
     - // @input Asset.Material baseMaterial
-    - '// @input vec4 ringColor = {0.55,0.95,1,1} {"widget":"color"}'
-    - '// @input vec4 dotColor = {0.85,0.98,1,1} {"widget":"color"}'
+    - '// @input vec4 ringColor = {0,0.88,1,1} {"widget":"color"}'
+    - '// @input vec4 dotColor = {0.45,0.82,0.92,1} {"widget":"color"}'
     - '// @input vec4 wrongColor = {1,0.32,0.3,1} {"widget":"color"}'
     - '// @input vec4 outlineColor = {0.85,0.88,0.92,1} {"widget":"color"}'
-    - '// @input vec4 rimColor = {0.78,0.84,0.9,1} {"widget":"color"}'
+    - '// @input vec4 rimColor = {0.86,0.88,0.9,1} {"widget":"color"}'
+    - '// @input vec4 haloColor = {0.62,0.93,1,1} {"widget":"color"}'
+    - '// @input vec4 aimColor = {1,0.72,0.15,1} {"widget":"color"}'
     - // @input bool showRims = true
     - // @input bool debugLog

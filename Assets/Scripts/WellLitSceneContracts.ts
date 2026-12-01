@@ -71,7 +71,7 @@ export const TIP_LOCAL = { x: 0, y: 0.4, z: -12.5 };
 /** Step label anchor relative to the lit row's column-12 well centre. */
 // x: 0.5 cm past the plate's right edge (col 12 centre 4.95 + 1.45 = plate edge 6.4, + 0.5).
 // y: low on the bench, just enough lift that the tilted 3-line block clears the bench top.
-// The label fits in the 6 cm gap to the resting pipette (see WellLitStepLabelUI.maxWidthCm).
+// The label fits in the ~10 cm gap to the resting pipette (see WellLitStepLabelUI.maxWidthCm).
 export const LABEL_OFFSET_FROM_COL12 = { x: 1.95, y: 1.0, z: 0 };
 /** Rack arrow relative to the lit row's column-1 well centre. */
 export const ARROW_OFFSET_FROM_COL1 = { x: -2.95, y: 0.05, z: 0 };

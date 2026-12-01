@@ -42,7 +42,7 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
 
   @input
   @hint("Max label block width in cm (gap between plate edge and resting pipette). Text is scaled down to fit.")
-  maxWidthCm: number = 5.2
+  maxWidthCm: number = 7.8
 
   // First-build serialized values (one long 0.5 cm line); treated as "use the new defaults".
   private static readonly LEGACY_SIZE = 48
@@ -107,7 +107,7 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
   private fitToWidth(): void {
     const t = this.content ? this.content.textComponent : null
     if (!t || isNull(t) || !this.fitPivot) return
-    const maxW = this.maxWidthCm > 0 ? this.maxWidthCm : 5.2
+    const maxW = this.maxWidthCm > 0 ? this.maxWidthCm : 7.8
     let w = 0
     try {
       const r = t.getBoundingBox()

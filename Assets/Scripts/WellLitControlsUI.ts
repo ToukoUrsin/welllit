@@ -2,6 +2,7 @@ import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {ElementContent, TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import Event, {PublicApi} from "InteractionKit.lspkg/Utils/Event"
+import {WellLitMeshKit} from "./WellLitMeshKit"
 
 /**
  * WellLitControlsUI — passive view for the two mutually exclusive bottom controls
@@ -36,6 +37,9 @@ export class WellLitControlsUI extends BaseScriptComponent {
   // Icon size in cm, kept under the 1.6 cm button height.
   private static readonly ICON_SIZE_CM = 0.8
   private static readonly TEXT_COLOR = new vec4(0.94, 0.97, 1.0, 1)
+  // Additive display: no dark backing. Buttons use the transparent Ghost style plus a light outline.
+  private static readonly OUTLINE_COLOR = new vec4(0.85, 0.95, 1.0, 1)
+  private static readonly OUTLINE_W_CM = 0.09
 
   private onDoneEvent = new Event<void>()
   public readonly onDone: PublicApi<void> = this.onDoneEvent.publicApi()
@@ -63,11 +67,11 @@ export class WellLitControlsUI extends BaseScriptComponent {
       return
     }
 
-    this.doneButton = this.buildButton(this.doneButtonHost, new vec3(4, 1.6, 1), "Primary")
+    this.doneButton = this.buildButton(this.doneButtonHost, new vec3(4, 1.6, 1), "Ghost")
     this.doneButton.onTriggerUp.add(() => this.handleDone())
     this.doneContent = this.buildContent(this.doneButtonHost, "Done", this.doneIcon, "doneIcon")
 
-    this.newPlateButton = this.buildButton(this.newPlateButtonHost, new vec3(7.5, 1.6, 1), "Secondary")
+    this.newPlateButton = this.buildButton(this.newPlateButtonHost, new vec3(7.5, 1.6, 1), "Ghost")
     this.newPlateButton.onTriggerUp.add(() => this.handleNewPlate())
     this.newPlateContent = this.buildContent(
       this.newPlateButtonHost,
@@ -123,7 +127,22 @@ export class WellLitControlsUI extends BaseScriptComponent {
     button.setVariant({theme: "System3", shape: "Capsule", style: style})
     button.size = size
     button.initialize()
+    this.addOutline(host, size)
     return button
+  }
+
+  /** Light rectangular outline in the button plane (XY, facing +Z), slightly behind the content. */
+  private addOutline(host: SceneObject, size: vec3): void {
+    const mat = WellLitMeshKit.tintedMaterial(WellLitControlsUI.OUTLINE_COLOR)
+    const v = WellLitMeshKit.addVisual(
+      host,
+      "LightOutline",
+      WellLitMeshKit.rectFrame(size.x, size.y, WellLitControlsUI.OUTLINE_W_CM),
+      mat
+    )
+    const tr = v.getSceneObject().getTransform()
+    tr.setLocalRotation(quat.angleAxis(Math.PI / 2, vec3.right()))
+    tr.setLocalPosition(new vec3(0, 0, -0.02))
   }
 
   private buildContent(host: SceneObject, text: string, icon: Texture, inputName: string): ElementContent {
