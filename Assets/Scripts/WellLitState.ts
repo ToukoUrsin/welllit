@@ -127,7 +127,7 @@ export class WellLitState {
       case "fitted":
         return `Plate fitted${SEP}${TOTAL_TRANSFERS} wells${SEP}CDC FINAL.TPL`;
       case "complete":
-        return `Plate loaded${SEP}${this.doneWells.size} of ${TOTAL_TRANSFERS}${SEP}${this.wrongCount} wrong wells`;
+        return `Plate loaded${SEP}${this.doneWells.size} of ${TOTAL_TRANSFERS}${SEP}${this.wrongCount} wrong ${this.wrongCount === 1 ? "well" : "wells"}`;
       case "running":
       default:
         return "";
