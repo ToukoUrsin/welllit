@@ -9,6 +9,7 @@ import {WellLitC4bCameraTurnScenario} from "./WellLitC4bCameraTurnScenario"
 import {WellLitC5WholePlateScenario} from "./WellLitC5WholePlateScenario"
 import {WellLitD1DesignScenario} from "./WellLitD1DesignScenario"
 import {WellLitE1HitRuleSweepScenario} from "./WellLitE1HitRuleSweepScenario"
+import {WellLitF1MouseDragScenario} from "./WellLitF1MouseDragScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -23,5 +24,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "c5-whole-plate", typename: WellLitC5WholePlateScenario.getTypeName()},
     {id: "d1-design-checks", typename: WellLitD1DesignScenario.getTypeName()},
     {id: "e1-hit-rule-sweep", typename: WellLitE1HitRuleSweepScenario.getTypeName()},
+    {id: "f1-mouse-drag", typename: WellLitF1MouseDragScenario.getTypeName()},
   ]
 }

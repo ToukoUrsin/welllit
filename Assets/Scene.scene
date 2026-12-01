@@ -2514,6 +2514,7 @@
     hideProxyMesh: true
     buildSilhouette: true
     minTipClearanceCm: true
+    farFieldPlaneDrag: true
     debugLog: true
   ScriptTypesDefault:
     {}
@@ -2524,6 +2525,7 @@
       hideProxyMesh: true
       buildSilhouette: true
       minTipClearanceCm: 0.500000
+      farFieldPlaneDrag: true
       debugLog: false
   ScriptTypes:
     "":

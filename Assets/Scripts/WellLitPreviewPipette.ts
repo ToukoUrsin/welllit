@@ -5,6 +5,7 @@
 // Must NOT: know about wells, the plate grid, or the fill order (WellLitMain owns those).
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
+import { TargetingMode } from "InteractionKit.lspkg/Core/Interactor/Interactor";
 import { InteractableManipulation } from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation";
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import { TipSource } from "./WellLitTipSource";
@@ -46,6 +47,10 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
   minTipClearanceCm: number = 0.5;
 
   @input
+  @hint("Far-field grabs (preview mouse, hand ray) slide the pipette on the bench plane under the pointer")
+  farFieldPlaneDrag: boolean = true;
+
+  @input
   debugLog: boolean = false;
 
   private releaseEvent = new Event<vec3>();
@@ -63,6 +68,10 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
   private started = false;
   /** Set by resetPose(); a release that triggered a reset (plate complete) must not park upright after it. */
   private resetDuringRelease = false;
+  /** Far-field grab (mouse / hand ray): the pipette slides on a horizontal plane under the pointer ray. */
+  private farGrab = false;
+  private farPlaneY = 0;
+  private farOffset: vec3 = vec3.zero();
 
   onAwake(): void {
     const so = this.getSceneObject();
@@ -120,8 +129,20 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
     this.manip.setCanScale(false);
     if (this.interactable) this.interactable.enabled = this.enabledFlag;
 
+    // Far-field grabs (the preview mouse, a hand ray beyond arm's reach) do not use InteractableManipulation's
+    // ray-sphere + depth-stretch translation, which swings the pipette around the ray origin and can throw
+    // it out of view. Instead the pipette slides on the horizontal plane through the grab point, keeping the
+    // grab offset, so the tip follows the pointer over the plate. Near-field (Direct) grabs stay 1:1 with
+    // InteractableManipulation.
+    if (this.interactable) {
+      this.interactable.onTriggerStart.add((e: any) => this.beginFarGrabIfIndirect(e));
+      this.interactable.onTriggerUpdate.add((e: any) => this.updateFarGrab(e));
+      this.interactable.onTriggerEnd.add(() => this.endFarGrab());
+      this.interactable.onTriggerCanceled.add(() => this.endFarGrab());
+    }
+
     this.manip.onManipulationStart.add(() => {
-      if (!this.enabledFlag) return;
+      if (!this.enabledFlag || this.farGrab) return;
       this.held = true;
       this.log("grab");
       this.grabEvent.invoke();
@@ -131,7 +152,9 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
       this.clampTip();
     });
     this.manip.onManipulationEnd.add(() => {
-      if (!this.enabledFlag) return;
+      // A far-field grab owns its own release (endFarGrab); InteractableManipulation goes idle when its
+      // translation is switched off at the start of a far-field grab, and that end must not dispense.
+      if (!this.enabledFlag || this.farGrab) return;
       this.held = false;
       this.clampTip();
       const tip = this.getTipWorldPosition();
@@ -144,6 +167,62 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
 
   private onUpdate(): void {
     if (this.held && this.enabledFlag) this.clampTip();
+  }
+
+  private beginFarGrabIfIndirect(e: any): void {
+    const it = e ? e.interactor : null;
+    if (!it || !this.enabledFlag || !this.farFieldPlaneDrag) return;
+    if (it.activeTargetingMode === TargetingMode.Direct || it.activeTargetingMode === TargetingMode.Poke) return;
+    const start: vec3 | null = it.startPoint;
+    const dir: vec3 | null = it.direction;
+    if (!start || !dir) return;
+    const hit: vec3 | null = it.targetHitPosition ?? null;
+    const root = this.getSceneObject().getTransform().getWorldPosition();
+    this.farPlaneY = hit ? hit.y : root.y + GRIP_LOCAL_Y;
+    const p = this.rayPlane(start, dir, this.farPlaneY);
+    if (!p) return;
+    this.farOffset = new vec3(root.x - p.x, 0, root.z - p.z);
+    this.farGrab = true;
+    if (this.manip) this.manip.setCanTranslate(false);
+    if (!this.held) {
+      this.held = true;
+      this.grabEvent.invoke();
+    }
+    print("WellLitPreviewPipette: far-field grab (pointer ray), plane y=" + this.farPlaneY.toFixed(2));
+  }
+
+  private updateFarGrab(e: any): void {
+    if (!this.farGrab) return;
+    const it = e ? e.interactor : null;
+    if (!it || !it.startPoint || !it.direction) return;
+    const p = this.rayPlane(it.startPoint, it.direction, this.farPlaneY);
+    if (!p) return;
+    const tr = this.getSceneObject().getTransform();
+    const root = tr.getWorldPosition();
+    tr.setWorldPosition(new vec3(p.x + this.farOffset.x, root.y, p.z + this.farOffset.z));
+    this.clampTip();
+  }
+
+  private endFarGrab(): void {
+    if (!this.farGrab) return;
+    this.farGrab = false;
+    if (this.manip) this.manip.setCanTranslate(true);
+    if (!this.enabledFlag) return;
+    this.held = false;
+    this.clampTip();
+    const tip = this.getTipWorldPosition();
+    print("WellLitPreviewPipette: far-field grab end, tip=" + tip.toString());
+    this.resetDuringRelease = false;
+    this.releaseEvent.invoke(tip);
+    if (!this.resetDuringRelease) this.parkUpright();
+  }
+
+  /** Intersection of a ray with the horizontal plane y = planeY (null if parallel or behind the origin). */
+  private rayPlane(start: vec3, dir: vec3, planeY: number): vec3 | null {
+    if (Math.abs(dir.y) < 1e-4) return null;
+    const t = (planeY - start.y) / dir.y;
+    if (t <= 0) return null;
+    return start.add(dir.uniformScale(t));
   }
 
   // ---------------- public API (TipSource + test hooks) ----------------

@@ -31,6 +31,7 @@
   ScriptInputsHidden:
     buildSilhouette: false
     debugLog: false
+    farFieldPlaneDrag: false
     hideProxyMesh: false
     minTipClearanceCm: false
     proxyMesh: false
@@ -49,6 +50,7 @@
       hideProxyMesh: true
       buildSilhouette: true
       minTipClearanceCm: 0.500000
+      farFieldPlaneDrag: true
       debugLog: false
   ScriptTypes:
     -
@@ -59,4 +61,5 @@
     - '// @input bool hideProxyMesh = true {"hint":"Disable proxyMesh once the MeshBuilder silhouette is built"}'
     - '// @input bool buildSilhouette = true {"hint":"Build the MeshBuilder micropipette silhouette"}'
     - '// @input float minTipClearanceCm = 0.5 {"hint":"Minimum tip height above the surface (cm)", "widget":"slider", "min":0, "max":3, "step":0.1}'
+    - '// @input bool farFieldPlaneDrag = true {"hint":"Far-field grabs (preview mouse, hand ray) slide the pipette on the bench plane under the pointer"}'
     - // @input bool debugLog
