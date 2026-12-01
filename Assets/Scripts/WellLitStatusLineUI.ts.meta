@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/3e388fa5-f985-47c9-b27f-e0d71434fea6>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 36f69a91-98ca-4ce1-993c-a0cfa98d1109
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 36f69a91-98ca-4ce1-993c-a0cfa98d1109
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> b16d6691-fa71-45be-8acc-c0a6fe2091d0
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/b16d6691-fa71-45be-8acc-c0a6fe2091d0>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 9d21e3e3-58c9-4398-8b1f-23b72c5fbf95
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    initialText: false
+    rectSize: false
+    textSize: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - initialText: ""
+      textSize: !<float> 0.000000
+      rectSize: !<Vec2> {x: 24.000000, y: 1.200000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string initialText {"hint":"Text shown until setText() is called."}'
+    - '// @input float textSize {"hint":"Font size (typography units, not cm). Measured ~100 units per 1 cm cap height: 65 ~= 0.65 cm."}'
+    - '// @input vec2 rectSize = {26,1.6} {"hint":"Label rect in cm (standalone ElementContent sizeOverride). Must be nonzero."}'

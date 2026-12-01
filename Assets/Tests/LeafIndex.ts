@@ -1,0 +1,23 @@
+import {scenariosIndex} from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator"
+import {ScenarioMetadata} from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata"
+import {WellLitC1FitScenario} from "./WellLitC1FitScenario"
+import {WellLitC2RightWellScenario} from "./WellLitC2RightWellScenario"
+import {WellLitC2bPipetteDragScenario} from "./WellLitC2bPipetteDragScenario"
+import {WellLitC3WrongWellScenario} from "./WellLitC3WrongWellScenario"
+import {WellLitC4LookAwayScenario} from "./WellLitC4LookAwayScenario"
+import {WellLitC4bCameraTurnScenario} from "./WellLitC4bCameraTurnScenario"
+import {WellLitC5WholePlateScenario} from "./WellLitC5WholePlateScenario"
+
+@component
+export class LeafIndex extends BaseScriptComponent {
+  @scenariosIndex
+  static scenariosIndex: ScenarioMetadata[] = [
+    {id: "c1-fit", typename: WellLitC1FitScenario.getTypeName()},
+    {id: "c2-right-well", typename: WellLitC2RightWellScenario.getTypeName()},
+    {id: "c2b-pipette-drag", typename: WellLitC2bPipetteDragScenario.getTypeName()},
+    {id: "c3-wrong-well", typename: WellLitC3WrongWellScenario.getTypeName()},
+    {id: "c4-look-away", typename: WellLitC4LookAwayScenario.getTypeName()},
+    {id: "c4b-camera-turn", typename: WellLitC4bCameraTurnScenario.getTypeName()},
+    {id: "c5-whole-plate",typename: WellLitC5WholePlateScenario.getTypeName()},
+  ]
+}

@@ -1,0 +1,173 @@
+import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
+import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
+import {ElementContent, TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
+import Event, {PublicApi} from "InteractionKit.lspkg/Utils/Event"
+
+/**
+ * WellLitControlsUI — passive view for the two mutually exclusive bottom controls
+ * ("Done" and "Start a new plate"). Holds no domain state: it renders what is pushed
+ * (visibility / enabled) and reports intent through onDone / onNewPlate.
+ *
+ * Attached to ControlsRoot. Each button lives on its own scene-authored child host
+ * (doneButtonHost, newPlateButtonHost); show/hide toggles that host's enabled flag.
+ */
+@component
+export class WellLitControlsUI extends BaseScriptComponent {
+  @input
+  @hint("Scene-authored child of ControlsRoot that carries the Done button")
+  doneButtonHost: SceneObject
+
+  @input
+  @hint("Scene-authored child of ControlsRoot that carries the Start a new plate button")
+  newPlateButtonHost: SceneObject
+
+  @input
+  @allowUndefined
+  @hint("Assets/Icons/check.png")
+  doneIcon: Texture
+
+  @input
+  @allowUndefined
+  @hint("Assets/Icons/restart_alt.png")
+  newPlateIcon: Texture
+
+  // Font size number (not cm). ~30 fits a single line inside a 1.6 cm tall button.
+  private static readonly TEXT_SIZE = 30
+  // Icon size in cm, kept under the 1.6 cm button height.
+  private static readonly ICON_SIZE_CM = 0.8
+  private static readonly TEXT_COLOR = new vec4(0.94, 0.97, 1.0, 1)
+
+  private onDoneEvent = new Event<void>()
+  public readonly onDone: PublicApi<void> = this.onDoneEvent.publicApi()
+
+  private onNewPlateEvent = new Event<void>()
+  public readonly onNewPlate: PublicApi<void> = this.onNewPlateEvent.publicApi()
+
+  private doneButton: Button | null = null
+  private newPlateButton: Button | null = null
+  private doneContent: ElementContent | null = null
+  private newPlateContent: ElementContent | null = null
+
+  // Cached pushed state (applied on init; setters may run before onAwake finishes).
+  private doneVisible = true
+  private doneEnabled = true
+  private newPlateVisible = false
+
+  onAwake(): void {
+    if (!this.doneButtonHost) {
+      print("[WellLitControlsUI] doneButtonHost not wired")
+      return
+    }
+    if (!this.newPlateButtonHost) {
+      print("[WellLitControlsUI] newPlateButtonHost not wired")
+      return
+    }
+
+    this.doneButton = this.buildButton(this.doneButtonHost, new vec3(4, 1.6, 1), "Primary")
+    this.doneButton.onTriggerUp.add(() => this.handleDone())
+    this.doneContent = this.buildContent(this.doneButtonHost, "Done", this.doneIcon, "doneIcon")
+
+    this.newPlateButton = this.buildButton(this.newPlateButtonHost, new vec3(7.5, 1.6, 1), "Secondary")
+    this.newPlateButton.onTriggerUp.add(() => this.handleNewPlate())
+    this.newPlateContent = this.buildContent(
+      this.newPlateButtonHost,
+      "Start a new plate",
+      this.newPlateIcon,
+      "newPlateIcon"
+    )
+
+    this.applyState()
+  }
+
+  // ---- Public API -------------------------------------------------------
+
+  public showDone(): void {
+    this.doneVisible = true
+    this.applyState()
+  }
+
+  public hideDone(): void {
+    this.doneVisible = false
+    this.applyState()
+  }
+
+  public setDoneEnabled(enabled: boolean): void {
+    this.doneEnabled = enabled
+    this.applyState()
+  }
+
+  public showNewPlate(): void {
+    this.newPlateVisible = true
+    this.applyState()
+  }
+
+  public hideNewPlate(): void {
+    this.newPlateVisible = false
+    this.applyState()
+  }
+
+  /** Test hook (LEAF): same path as pinching Done. */
+  public pressDone(): void {
+    this.handleDone()
+  }
+
+  /** Test hook (LEAF): same path as pinching Start a new plate. */
+  public pressNewPlate(): void {
+    this.handleNewPlate()
+  }
+
+  // ---- Internals --------------------------------------------------------
+
+  private buildButton(host: SceneObject, size: vec3, style: string): Button {
+    const button = host.createComponent(Button.getTypeName()) as Button
+    button.setVariant({theme: "System3", shape: "Capsule", style: style})
+    button.size = size
+    button.initialize()
+    return button
+  }
+
+  private buildContent(host: SceneObject, text: string, icon: Texture, inputName: string): ElementContent {
+    if (!icon) {
+      print("[WellLitControlsUI] " + inputName + " not wired; using text-only button")
+    }
+    const content = addContentToElement(
+      host,
+      icon
+        ? {text: text, leadingIcon: icon, textAlignment: TextAlignment.Center, textSize: WellLitControlsUI.TEXT_SIZE}
+        : {text: text, textAlignment: TextAlignment.Center, textSize: WellLitControlsUI.TEXT_SIZE}
+    )
+    if (icon) {
+      content.leadingIconSize = WellLitControlsUI.ICON_SIZE_CM
+    }
+    content.wrapText = false
+    content.useTextColorOverride = true
+    content.textColorOverride = WellLitControlsUI.TEXT_COLOR
+    return content
+  }
+
+  private applyState(): void {
+    if (this.doneButton) {
+      this.doneButton.inactive = !this.doneEnabled
+    }
+    if (this.doneButtonHost && this.doneButton) {
+      this.doneButtonHost.enabled = this.doneVisible
+    }
+    if (this.newPlateButtonHost && this.newPlateButton) {
+      this.newPlateButtonHost.enabled = this.newPlateVisible
+    }
+  }
+
+  private handleDone(): void {
+    if (!this.doneVisible || !this.doneEnabled) {
+      return
+    }
+    this.onDoneEvent.invoke()
+  }
+
+  private handleNewPlate(): void {
+    if (!this.newPlateVisible) {
+      return
+    }
+    this.onNewPlateEvent.invoke()
+  }
+}

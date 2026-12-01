@@ -1,0 +1,125 @@
+- !<AssetImportMetadata/5c919de9-5c7f-4279-b975-c42bec62726e>
+  ImportedAssetIds:
+    26ba073d67b9d0dd: !<reference> 1f21f6d7-d60b-4201-803e-970705e1809a
+    88ab437fd121cc69: !<reference> 4f87b689-f43f-457f-b7ba-3151769ced67
+    8c2c6f3cf8d060fd: !<reference> 3315120d-b3b2-4459-b7fc-592004d1588d
+    Meshes/Mesh 1: !<reference> 68ced560-08f1-4731-b5a0-fd3e489a4e17
+    Scene: !<reference> 5fb19e81-20b6-4668-a724-4fb8264d6b0b
+    d596665d1a4bffd1: !<reference> 0303274a-e542-48f1-b5e8-440a766477bc
+    ed3acca98b96b0a1: !<reference> b0f42e3f-18e2-43f6-a5cc-412cba6cd09e
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 5fb19e81-20b6-4668-a724-4fb8264d6b0b
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> a9141e8c-3fe9-43c2-8a6b-1bbb86154328
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<RenderMeshVisual/0303274a-e542-48f1-4a17-bbf5899b8843>
+  PrefabRemaps:
+    []
+  Name: ""
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    []
+  Mesh: !<reference> 68ced560-08f1-4731-b5a0-fd3e489a4e17
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/1f21f6d7-d60b-4201-7fc1-68f8fa1e7f65>
+  PrefabRemaps:
+    []
+  Name: Plate
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 4f87b689-f43f-457f-4845-ceae89631298
+  Components:
+    []
+- !<SceneObject/3315120d-b3b2-4459-4803-a6dffb2ea772>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b0f42e3f-18e2-43f6-5a33-bed345932f61
+  Components:
+    []
+- !<SceneObject/4f87b689-f43f-457f-4845-ceae89631298>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 3315120d-b3b2-4459-4803-a6dffb2ea772
+  Components:
+    []
+- !<ObjectPrefabAssetData/a9141e8c-3fe9-43c2-8a6b-1bbb86154328>
+  Prototype: !<ObjectOwner/bd903a2d-78c3-46fb-924e-5883b78298e5>
+    PackagePath: ""
+    objects:
+      - !<own> 1f21f6d7-d60b-4201-7fc1-68f8fa1e7f65
+- !<SceneObject/b0f42e3f-18e2-43f6-5a33-bed345932f61>
+  PrefabRemaps:
+    []
+  Name: geometry_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 0303274a-e542-48f1-4a17-bbf5899b8843

@@ -1,0 +1,62 @@
+- !<AssetImportMetadata/8b0b5708-252b-499b-9748-b36e5e40a09c>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> fb4a6378-44b4-4cd9-aa47-7f1b854d3305
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> fb4a6378-44b4-4cd9-aa47-7f1b854d3305
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 11ef14cc-c8e1-46e9-bd24-51080831c80a
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/11ef14cc-c8e1-46e9-bd24-51080831c80a>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 33d440aa-7382-48c8-8012-a7d0221375b8
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    buildSilhouette: false
+    debugLog: false
+    hideProxyMesh: false
+    minTipClearanceCm: false
+    proxyMesh: false
+    tipPoint: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - tipPoint: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      proxyMesh: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      hideProxyMesh: true
+      buildSilhouette: true
+      minTipClearanceCm: 0.500000
+      debugLog: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject tipPoint {"hint":"Child marking the pipette tip (created at TIP_LOCAL when unwired)"}'
+    - '// @input SceneObject proxyMesh {"hint":"Placeholder box mesh; hidden when the silhouette is built"}'
+    - '// @input bool hideProxyMesh = true {"hint":"Disable proxyMesh once the MeshBuilder silhouette is built"}'
+    - '// @input bool buildSilhouette = true {"hint":"Build the MeshBuilder micropipette silhouette"}'
+    - '// @input float minTipClearanceCm = 0.5 {"hint":"Minimum tip height above the surface (cm)", "widget":"slider", "min":0, "max":3, "step":0.1}'
+    - // @input bool debugLog

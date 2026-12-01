@@ -1,0 +1,71 @@
+- !<AssetImportMetadata/bdfcc866-d81b-440b-bd56-7be602c6e2f0>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> f921c54b-e3f8-45ad-acb8-d8ed1252e748
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> f921c54b-e3f8-45ad-acb8-d8ed1252e748
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> f3d3d7d4-9f45-493b-b223-df7822ec6f42
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/f3d3d7d4-9f45-493b-b223-df7822ec6f42>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 248f364b-74a1-4503-89b6-635193d1b8d7
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    arrowColor: false
+    arrowProxyMesh: false
+    baseMaterial: false
+    debugLog: false
+    glowColor: false
+    idleTubeColor: false
+    rackArrow: false
+    showHoles: false
+    tubesRoot: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - tubesRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      rackArrow: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      arrowProxyMesh: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      baseMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      glowColor: !<Vec4> {x: 1.000000, y: 0.720000, z: 0.280000, w: 1.000000}
+      idleTubeColor: !<Vec4> {x: 0.780000, y: 0.860000, z: 0.940000, w: 1.000000}
+      arrowColor: !<Vec4> {x: 1.000000, y: 0.780000, z: 0.350000, w: 1.000000}
+      showHoles: true
+      debugLog: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject tubesRoot
+    - // @input SceneObject rackArrow
+    - // @input SceneObject arrowProxyMesh
+    - // @input Asset.Material baseMaterial
+    - '// @input vec4 glowColor = {1,0.72,0.28,1} {"widget":"color"}'
+    - '// @input vec4 idleTubeColor = {0.78,0.86,0.94,1} {"widget":"color"}'
+    - '// @input vec4 arrowColor = {1,0.78,0.35,1} {"widget":"color"}'
+    - // @input bool showHoles = true
+    - // @input bool debugLog

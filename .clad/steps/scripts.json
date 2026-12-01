@@ -1,0 +1,86 @@
+{
+  "step": "scripts",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Added Assets/Scripts/WellLitMeshKit.ts (not in plan.files). It holds shared MeshBuilder primitives and material tint helpers, because all 8 GLBs are bare primitives with no material. Its base material is requireAsset ../WellLitPlateMat.mat, the skeleton-created unlit material, cloned per tint.",
+    "The skeleton already authored every root, plus TipPoint, PlateOutline, FitTargetA1/H12, WellMarkers, Tubes and RackArrow. The scripts adopt those as @inputs instead of the bootstrap creating new roots.",
+    "PreviewPipette creates its own Interactable, InteractableManipulation (translate only) and a box collider (3,6,25) in code. These are not exposed as @input refs, which differs from exposure_plan. It also builds a MeshBuilder micropipette silhouette with a conical tip ending at TipPoint and disables the PipetteMesh box placeholder.",
+    "Tubes (43), well rims (96), done dots (94 pooled), next ring, wrong flash, fit grid and rack arrow are MeshBuilder-built. Tube.glb, WellRing.glb and WellDot.glb are not instantiated. RackArrow.glb's placeholder plane is disabled in favour of a MeshBuilder chevron.",
+    "TipSource stays separate: Main holds only a TipSource reference for onRelease. releaseTipAt uses the PreviewPipette-only test hooks moveTipTo and simulateRelease.",
+    "newPlate() returns to the fitting phase: the outline shows again and the user taps A1 then H12 again.",
+    "statusLine is hidden while running (statusText ''). It shows the fit instruction, the 2 s fitted confirmation, and the end summary.",
+    "verify-scripts warn x2 (lifecycle-onawake-write): WellLitPlateView.onAwake sets fitTargetA1/H12.enabled. These are plain SceneObject flags, not cross-script calls, and Main.onStart re-asserts them through setFitTargetsActive(true,false). Kept as is.",
+    "UI reconcile against .clad/steps/ui.json: every UI call Main makes matches the shipped signatures (setText/getText/setVisible/setAnchorWorld, the showDone/hideDone/setDoneEnabled/showNewPlate/hideNewPlate controls, onDone/onNewPlate, setTagsVisible). No contract violations.",
+    "Mesh cross-check: mesh.json aabb_cm equals target_size_cm for all 8 meshes. No GLB has animation, so there are no animation calls to gate.",
+    "camera @input is optional. If it is not wired, the visibility checks treat everything as visible, so the look-back pulse and rack arrow never trigger. Bootstrap must wire it to the scene's main Camera component."
+  ],
+  "retries": 1,
+  "scripts": [
+    {"path": "Assets/Scripts/WellLitMain.ts", "role": "entry (WellLitRoot): phases, dispense logic, visibility, public LEAF test API", "inputs": [
+      {"name": "plateView", "type": "WellLitPlateView"}, {"name": "rackView", "type": "WellLitRackView"}, {"name": "previewPipette", "type": "WellLitPreviewPipette"},
+      {"name": "stepLabelUI", "type": "WellLitStepLabelUI"}, {"name": "statusLineUI", "type": "WellLitStatusLineUI"}, {"name": "controlsUI", "type": "WellLitControlsUI"},
+      {"name": "standInTagsUI", "type": "WellLitStandInTagsUI"}, {"name": "camera", "type": "Camera"},
+      {"name": "hitRadiusCm", "type": "number"}, {"name": "fitConfirmSeconds", "type": "number"}, {"name": "pulseTimes", "type": "number"}, {"name": "wrongFlashSeconds", "type": "number"},
+      {"name": "maxTipHeightCm", "type": "number"}, {"name": "tubeViewMarginNdc", "type": "number"}, {"name": "debugColliders", "type": "boolean"}, {"name": "debugLog", "type": "boolean"}]},
+    {"path": "Assets/Scripts/WellLitPlateView.ts", "role": "component (Plate [PREVIEW STAND-IN]): well rims, outline, fit targets (IK), ring/dots/wrong flash/pulse/fit grid", "inputs": [
+      {"name": "outlineRoot", "type": "SceneObject"}, {"name": "fitTargetA1", "type": "SceneObject"}, {"name": "fitTargetH12", "type": "SceneObject"}, {"name": "markersRoot", "type": "SceneObject"},
+      {"name": "baseMaterial", "type": "Material"}, {"name": "ringColor", "type": "vec4"}, {"name": "dotColor", "type": "vec4"}, {"name": "wrongColor", "type": "vec4"},
+      {"name": "outlineColor", "type": "vec4"}, {"name": "rimColor", "type": "vec4"}, {"name": "showRims", "type": "boolean"}, {"name": "debugLog", "type": "boolean"}]},
+    {"path": "Assets/Scripts/WellLitRackView.ts", "role": "component (TubeRack [PREVIEW STAND-IN]): 43 tubes, glow, hole rims, rack arrow", "inputs": [
+      {"name": "tubesRoot", "type": "SceneObject"}, {"name": "rackArrow", "type": "SceneObject"}, {"name": "arrowProxyMesh", "type": "SceneObject"}, {"name": "baseMaterial", "type": "Material"},
+      {"name": "glowColor", "type": "vec4"}, {"name": "idleTubeColor", "type": "vec4"}, {"name": "arrowColor", "type": "vec4"}, {"name": "showHoles", "type": "boolean"}, {"name": "debugLog", "type": "boolean"}]},
+    {"path": "Assets/Scripts/WellLitPreviewPipette.ts", "role": "component (Pipette [PREVIEW STAND-IN]): TipSource implementation, IK translate-grab, silhouette", "inputs": [
+      {"name": "tipPoint", "type": "SceneObject"}, {"name": "proxyMesh", "type": "SceneObject"}, {"name": "hideProxyMesh", "type": "boolean"}, {"name": "buildSilhouette", "type": "boolean"},
+      {"name": "minTipClearanceCm", "type": "number"}, {"name": "debugLog", "type": "boolean"}]},
+    {"path": "Assets/Scripts/WellLitTipSource.ts", "role": "interface: TipSource", "inputs": []},
+    {"path": "Assets/Scripts/WellLitPlateLayout.ts", "role": "data: CDC FINAL.TPL 94-transfer fill order + label format", "inputs": []},
+    {"path": "Assets/Scripts/WellLitState.ts", "role": "pure state: phase/step/done/wrong + label/status text", "inputs": []},
+    {"path": "Assets/Scripts/WellLitPlateGeometry.ts", "role": "pure math: 2-corner fit, well positions, nearest-well rule", "inputs": []},
+    {"path": "Assets/Scripts/WellLitVisibility.ts", "role": "pure helper: camera frustum checks", "inputs": []},
+    {"path": "Assets/Scripts/WellLitSceneContracts.ts", "role": "constants: scene names, mesh paths, layout, colours", "inputs": []},
+    {"path": "Assets/Scripts/WellLitMeshKit.ts", "role": "helper: MeshBuilder primitives + material tint", "inputs": []}
+  ],
+  "recompile_status": "ok",
+  "lifecycle_gate": "passed",
+  "fanout": {"files_total": 11, "files_delegated": 7, "spawn_messages": 1, "inline_files": ["WellLitSceneContracts.ts", "WellLitMeshKit.ts", "WellLitTipSource.ts", "WellLitMain.ts"]},
+  "animation_gated": [],
+  "aabb_applied": true,
+  "wiring_manifest": {
+    "attach": [
+      {"script": "Assets/Scripts/WellLitMain.ts", "target": "WellLitRoot"},
+      {"script": "Assets/Scripts/WellLitPlateView.ts", "target": "WellLitRoot/Plate [PREVIEW STAND-IN]"},
+      {"script": "Assets/Scripts/WellLitRackView.ts", "target": "WellLitRoot/TubeRack [PREVIEW STAND-IN]"},
+      {"script": "Assets/Scripts/WellLitPreviewPipette.ts", "target": "WellLitRoot/Pipette [PREVIEW STAND-IN]"}
+    ],
+    "audio_components": [],
+    "wires": [
+      {"script": "WellLitMain", "input": "plateView", "target": "ScriptComponent WellLitPlateView on Plate [PREVIEW STAND-IN]"},
+      {"script": "WellLitMain", "input": "rackView", "target": "ScriptComponent WellLitRackView on TubeRack [PREVIEW STAND-IN]"},
+      {"script": "WellLitMain", "input": "previewPipette", "target": "ScriptComponent WellLitPreviewPipette on Pipette [PREVIEW STAND-IN]"},
+      {"script": "WellLitMain", "input": "stepLabelUI", "target": "ScriptComponent WellLitStepLabelUI on StepLabelRoot"},
+      {"script": "WellLitMain", "input": "statusLineUI", "target": "ScriptComponent WellLitStatusLineUI on StatusLineRoot"},
+      {"script": "WellLitMain", "input": "controlsUI", "target": "ScriptComponent WellLitControlsUI on ControlsRoot"},
+      {"script": "WellLitMain", "input": "standInTagsUI", "target": "ScriptComponent WellLitStandInTagsUI on StandInTagsRoot"},
+      {"script": "WellLitMain", "input": "camera", "target": "Component.Camera on the scene's main camera object"},
+      {"script": "WellLitPlateView", "input": "outlineRoot", "target": "WellLitRoot/PlateOutline"},
+      {"script": "WellLitPlateView", "input": "fitTargetA1", "target": "WellLitRoot/FitTargetA1"},
+      {"script": "WellLitPlateView", "input": "fitTargetH12", "target": "WellLitRoot/FitTargetH12"},
+      {"script": "WellLitPlateView", "input": "markersRoot", "target": "WellLitRoot/WellMarkers"},
+      {"script": "WellLitRackView", "input": "tubesRoot", "target": "WellLitRoot/Tubes"},
+      {"script": "WellLitRackView", "input": "rackArrow", "target": "WellLitRoot/RackArrow"},
+      {"script": "WellLitRackView", "input": "arrowProxyMesh", "target": "WellLitRoot/RackArrow/RackArrowMesh"},
+      {"script": "WellLitPreviewPipette", "input": "tipPoint", "target": "WellLitRoot/Pipette [PREVIEW STAND-IN]/TipPoint"},
+      {"script": "WellLitPreviewPipette", "input": "proxyMesh", "target": "WellLitRoot/Pipette [PREVIEW STAND-IN]/PipetteMesh"}
+    ],
+    "explicit_defaults": [
+      {"script": "WellLitMain", "input": "hitRadiusCm", "value": 0.45},
+      {"script": "WellLitMain", "input": "fitConfirmSeconds", "value": 2},
+      {"script": "WellLitMain", "input": "pulseTimes", "value": 2},
+      {"script": "WellLitMain", "input": "wrongFlashSeconds", "value": 0.6},
+      {"script": "WellLitMain", "input": "maxTipHeightCm", "value": 6},
+      {"script": "WellLitPreviewPipette", "input": "minTipClearanceCm", "value": 0.5}
+    ],
+    "notes": "All @input defaults are literals, none come from imported constants. explicit_defaults is listed only as a safety net. Scripts fall back to self-created children if a SceneObject wire is missing. All cross-component calls happen in OnStartEvent, so hierarchy order does not matter."
+  }
+}

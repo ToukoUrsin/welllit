@@ -1,0 +1,62 @@
+- !<AssetImportMetadata/db46d042-7049-4f8a-9104-b1ae04ab3d87>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> fb0c1181-57c3-4085-84c5-a4e790ae769c
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> fb0c1181-57c3-4085-84c5-a4e790ae769c
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> e263e7bc-ee50-421e-91b2-6b7acdbaec4c
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/e263e7bc-ee50-421e-91b2-6b7acdbaec4c>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 1ae79673-9c02-4b6e-94fb-a62fa1fb6cc6
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    initialText: false
+    maxWidthCm: false
+    rectHeight: false
+    rectWidth: false
+    textSize: false
+    xOffset: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - initialText: ""
+      textSize: !<float> 48.000000
+      rectWidth: !<float> 16.000000
+      rectHeight: 1.200000
+      xOffset: !<float> 0.000000
+      maxWidthCm: 5.200000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string initialText {"hint":"Text shown at start (WellLitMain normally pushes text via setText)."}'
+    - '// @input float textSize = 90 {"hint":"UIKit font size (typography units, not cm). Measured ~100 units per 1 cm cap height: 90 ~= 0.9 cm."}'
+    - '// @input float rectWidth = 15 {"hint":"Label rect width in cm (wrap width for messages without the count pattern)."}'
+    - '// @input float rectHeight = 3.6 {"hint":"Label rect height in cm (two lines)."}'
+    - '// @input float xOffset {"hint":"Extra local X shift (cm) of the text start relative to the root origin."}'
+    - '// @input float maxWidthCm = 5.2 {"hint":"Max label block width in cm (gap between plate edge and resting pipette). Text is scaled down to fit."}'

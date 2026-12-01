@@ -1,0 +1,33 @@
+{
+  "step": "ui",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "UIKitHelpers.ts not copied: helper header stamps 'LS 5.25', not the exact active 5.25.1.26112106; modules import UIKit directly (shared doctrine at C:/hk/lens/.clad/ui-doctrine.md).",
+    "Runtime render/legibility not verified in this step (scene roots not yet authored; bootstrap-ui attaches + wires). Text sizes are font numbers chosen from TextStylePresets: StepLabel 48, StatusLine 40, Controls 30, Tags 16 - confirm ~1 cm / ~0.5 cm in Preview.",
+    "WellLitStepLabelUI creates one runtime child 'StepLabelContent' (offset +rectWidth/2) so left-aligned text starts at the root origin."
+  ],
+  "retries": 0,
+  "modules": [
+    {"path": "Assets/Scripts/WellLitStepLabelUI.ts", "class_name": "WellLitStepLabelUI", "root": "StepLabelRoot",
+     "public_methods": ["setText(text: string): void", "setAnchorWorld(position: vec3): void", "setVisible(visible: boolean): void", "getText(): string", "setTextSize(size: number): void"], "events": [],
+     "inputs_to_wire": [], "optional_inputs": ["initialText:string", "textSize:number=48", "rectWidth:number=16", "rectHeight:number=1.2", "xOffset:number=0"]},
+    {"path": "Assets/Scripts/WellLitStatusLineUI.ts", "class_name": "WellLitStatusLineUI", "root": "StatusLineRoot",
+     "public_methods": ["setText(text: string): void", "setVisible(visible: boolean): void", "getText(): string", "setTextSize(size: number): void"], "events": [],
+     "inputs_to_wire": [], "optional_inputs": ["initialText:string", "textSize:number=40", "rectSize:vec2=(24,1.2)"]},
+    {"path": "Assets/Scripts/WellLitControlsUI.ts", "class_name": "WellLitControlsUI", "root": "ControlsRoot",
+     "public_methods": ["showDone(): void", "hideDone(): void", "setDoneEnabled(enabled: boolean): void", "showNewPlate(): void", "hideNewPlate(): void", "pressDone(): void", "pressNewPlate(): void"],
+     "events": ["onDone: PublicApi<void>", "onNewPlate: PublicApi<void>"],
+     "inputs_to_wire": ["doneButtonHost: SceneObject = child 'DoneButtonHost' of ControlsRoot (identity local pose, scale 1, enabled)", "newPlateButtonHost: SceneObject = child 'NewPlateButtonHost' of ControlsRoot (identity local pose, scale 1)", "doneIcon: Texture = Assets/Icons/check.png", "newPlateIcon: Texture = Assets/Icons/restart_alt.png"]},
+    {"path": "Assets/Scripts/WellLitStandInTagsUI.ts", "class_name": "WellLitStandInTagsUI", "root": "StandInTagsRoot",
+     "public_methods": ["setTagsVisible(visible: boolean): void", "getTagsVisible(): boolean"], "events": [],
+     "inputs_to_wire": ["tagHosts: SceneObject[] = [BenchTag (-22,-39.8,-30), PlateTag (-6,-39.8,-39.6), RackTag (-13.9,-39.8,-40.6) as children of StandInTagsRoot; PipetteTag child of Pipette [PREVIEW STAND-IN] at local (0,3.2,6)]"],
+     "optional_inputs": ["tagText:string='preview stand-in'", "startVisible:bool=true", "tagTextSize:number=16", "tagOpacity:number=0.8"]}
+  ],
+  "icons_used": ["Assets/Icons/check.png", "Assets/Icons/restart_alt.png"],
+  "text_only_fallbacks": [],
+  "ui_packages": {
+    "UIKit": {"installed_version": "4.0.0", "contract": "references/uikit-4.0.md", "imports_verified": true},
+    "InteractionKit": {"installed_version": "4.0.0"}
+  }
+}

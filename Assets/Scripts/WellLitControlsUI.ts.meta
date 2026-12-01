@@ -1,0 +1,56 @@
+- !<AssetImportMetadata/9701e846-96bc-4d00-b88a-4e4cecdc1bc7>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> ae5937cc-1307-4d26-8368-544bae9c83a6
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> ae5937cc-1307-4d26-8368-544bae9c83a6
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> a85064e1-c94e-4dd1-b844-88f2fabafc3d
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/a85064e1-c94e-4dd1-b844-88f2fabafc3d>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 5e3cfee9-8692-4f5f-8c52-8f129e874108
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    doneButtonHost: false
+    doneIcon: false
+    newPlateButtonHost: false
+    newPlateIcon: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - doneButtonHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      newPlateButtonHost: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      doneIcon: !<reference.Texture> 00000000-0000-0000-0000-000000000000
+      newPlateIcon: !<reference.Texture> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject doneButtonHost {"hint":"Scene-authored child of ControlsRoot that carries the Done button"}'
+    - '// @input SceneObject newPlateButtonHost {"hint":"Scene-authored child of ControlsRoot that carries the Start a new plate button"}'
+    - '// @input Asset.Texture doneIcon {"hint":"Assets/Icons/check.png"}'
+    - '// @input Asset.Texture newPlateIcon {"hint":"Assets/Icons/restart_alt.png"}'

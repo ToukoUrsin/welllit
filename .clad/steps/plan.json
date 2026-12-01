@@ -1,0 +1,130 @@
+{
+  "step": "plan",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Carried forward from plan-assets (frozen): signed out (is_authorized=false), so AI-generated models, images, and RSG tokens stay unavailable until sign-in. All meshes use the code-authored MeshBuilder backend at exact real-world size.",
+    "Carried forward from plan-assets: there are no SFX or music because the brief puts voice and sound out of scope. music_included is false.",
+    "Pipette rest pose (3 cm right of the plate, x 9.4..12.4) overlaps the label pose ('just past the plate's right edge'). The brief's 32 cm width budget leaves no separate lane. The label sits at x 6.9+ and is lifted to y -36.6, above the pipette's top face at -37.0, with z-slot separation. The pipette moves onto the plate after the first grab, so the overlap only exists before the first dispense.",
+    "The 'preview stand-in' tags (bench, plate, rack, pipette) are not in the frozen ui element list. They are planned as one extra UIKit-text module, WellLitStandInTagsUI, to avoid inline Component.Text (Hard Rule 3). No frozen asset entry changed.",
+    "Plate-out-of-view detection runs every frame from the camera frustum. WellLitMain also exposes setPlateVisibleOverride(bool|null) as a deterministic test hook. LEAF criterion 4 should prefer rotating the camera and fall back to the override."
+  ],
+  "retries": 1,
+  "tier": "interactive",
+  "theme": {
+    "style": "realistic, clean, minimal, matte",
+    "palette": "white and pale grey lab plastic, translucent clear tubes, soft cyan highlight ring, warm amber tube glow, red error flash, light near-white text; avoid black or very dark surfaces (additive display)",
+    "mood": "calm, precise, clinical"
+  },
+  "assets": [
+    { "type": "mesh", "name": "Bench", "description": "Wide flat rectangular lab bench top slab lying face-up, smooth pale grey matte surface with slightly rounded edges, simple and uncluttered, labelled in scene as preview stand-in", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 60, "y": 2, "z": 40 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "Plate", "description": "Standard 96-well ELISA microplate lying flat face-up, white translucent plastic rectangle with rounded corners and a raised rim, 8 rows by 12 columns of round wells on 9 mm pitch, small A-H and 1-12 edge markings", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 12.8, "y": 1.4, "z": 8.5 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "TubeRack", "description": "Compact low rectangular lab tube rack, pale grey plastic block with six rows of eight round holes on 1 cm pitch, last row holding only three holes, open top holes, plain matte finish", "animate": "no", "rest": "upright", "target_size_cm": { "x": 9, "y": 2.5, "z": 7 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "Tube", "description": "Small slim lab sample tube standing upright, clear translucent plastic cylinder with rounded bottom and a pale snap cap on top, plain and unlabeled, glows amber when highlighted", "animate": "no", "rest": "upright", "target_size_cm": { "x": 0.8, "y": 4, "z": 0.8 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "Pipette", "description": "Single-channel lab micropipette, about 25 cm long slender white and pale grey body with a thumb plunger button at the top, finger hook, tapered shaft ending in a clear conical disposable tip, marked tip point", "animate": "no", "rest": "held", "target_size_cm": { "x": 3, "y": 3, "z": 25 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "WellRing", "description": "Thin flat ring tile lying face-up with an open centre hole, soft glowing cyan, outer diameter matching one 9 mm plate well, very low relief", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 0.9, "y": 0.05, "z": 0.9 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "WellDot", "description": "Small flat filled circular disc tile lying face-up, soft light cyan-white, marks a completed well, very low relief", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 0.45, "y": 0.05, "z": 0.45 }, "backend_hint": "meshbuilder" },
+    { "type": "mesh", "name": "RackArrow", "description": "Small flat arrow-shaped tile lying face-up, chevron head with short shaft, light amber, points sideways toward the tube rack, very low relief", "animate": "no", "rest": "flat_on_surface", "target_size_cm": { "x": 1.5, "y": 0.05, "z": 1.0 }, "backend_hint": "meshbuilder" },
+    { "type": "icon", "name": "check", "description": "Done button icon (dispense into lit well)" },
+    { "type": "icon", "name": "restart_alt", "description": "Start a new plate button icon" },
+    { "type": "ui", "name": "WellLitUI", "description": "Bench-level world-space text and buttons: step label beside plate, status/instruction line, Done button, Start a new plate button. Light text, no dark panels.", "elements": [
+      { "element": "hud-panel", "name": "stepLabel", "description": "Flat label on bench just past plate's right edge, level with lit well row, tilted toward eyes, ~1 cm light text; also shows wrong-well and look-back messages", "labels": ["Standard · 1:76800 · 94 of 94", "Sample 2 · 1:1200 · 46 of 94", "QC 1 · 89 of 94", "That's D7. Next is D6.", "next: D6"], "container": "none" },
+      { "element": "hud-panel", "name": "statusLine", "description": "Single line by the plate: fit instruction, fitted confirmation (2 s), end summary", "labels": ["Tap A1, then H12 to fit the plate.", "Plate fitted · 94 wells · CDC FINAL.TPL", "Plate loaded · 94 of 94 · 99 wrong wells"], "container": "none" },
+      { "element": "button", "name": "doneButton", "description": "~4 cm wide button on bench just in front of plate near edge, centred; backup dispense", "labels": ["Done"], "container": "none", "icon": "check" },
+      { "element": "button", "name": "newPlateButton", "description": "Small button replacing Done at end of run, starts hidden", "labels": ["Start a new plate"], "container": "none", "icon": "restart_alt", "exposes": ["showNewPlate()", "hideNewPlate()"] }
+    ]}
+  ],
+  "spatial_layout": [
+    { "name": "Camera (eye)", "position_cm": { "x": 0, "y": 0, "z": 0 }, "size_cm": { "x": 0, "y": 0, "z": 0 }, "frame": "world", "note": "standing user's eye; bench top is 40 cm below" },
+    { "name": "PreviewCameraStart", "position_cm": { "x": 0, "y": -4, "z": -25 }, "size_cm": { "x": 0, "y": 0, "z": 0 }, "frame": "world", "rotation_deg": { "x": -60, "y": 0, "z": 0 }, "note": "about 35 cm above the plate, aimed at the plate centre (0,-38.6,-45). Set with MovePreviewCamera. The default Specs 5.5 deg down-pitch cannot see the plate." },
+    { "name": "WellLitRoot", "position_cm": { "x": 0, "y": 0, "z": 0 }, "size_cm": { "x": 0, "y": 0, "z": 0 }, "frame": "world", "note": "scene-root container at the origin, so local equals world for every child below; carries WellLitMain" },
+    { "name": "Bench [PREVIEW STAND-IN]", "position_cm": { "x": 0, "y": -42, "z": -45 }, "size_cm": { "x": 60, "y": 2, "z": 40 }, "frame": "world", "note": "grounded origin; spans y -42..-40, so top face y = -40 (support for everything). Spans x -30..30, z -25..-65." },
+    { "name": "Plate [PREVIEW STAND-IN]", "position_cm": { "x": 0, "y": -40, "z": -45 }, "size_cm": { "x": 12.8, "y": 1.4, "z": 8.5 }, "frame": "world", "relation": "on Bench (12.8x8.5 < 60x40)", "note": "top face y = -38.6. Edges: x -6.4..6.4, z -49.25 (back)..-40.75 (near). A1 is back-left. Well centre (row r=0..7 A..H, col c=1..12): x = (c-6.5)*0.9, z = -48.15 + 0.9*r. So A1 = (-4.95,-38.6,-48.15) and H12 = (4.95,-38.6,-41.85)." },
+    { "name": "PlateOutline", "position_cm": { "x": 0, "y": -38.55, "z": -45 }, "size_cm": { "x": 12.8, "y": 0.05, "z": 8.5 }, "frame": "world", "note": "pre-fit outline only, on the plate top" },
+    { "name": "FitTargetA1", "position_cm": { "x": -4.95, "y": -38.4, "z": -48.15 }, "size_cm": { "x": 1.8, "y": 0.6, "z": 1.8 }, "frame": "world", "note": "IK Interactable pinch target, active only while fitting. Big collider with a hover highlight." },
+    { "name": "FitTargetH12", "position_cm": { "x": 4.95, "y": -38.4, "z": -41.85 }, "size_cm": { "x": 1.8, "y": 0.6, "z": 1.8 }, "frame": "world", "note": "IK Interactable pinch target, active only after A1 is tapped" },
+    { "name": "WellMarkers (WellRing x1, WellDot x94, wrong flash)", "position_cm": { "x": 0, "y": -38.55, "z": -45 }, "size_cm": { "x": 10.8, "y": 0.05, "z": 7.2 }, "frame": "world", "relation": "on Plate", "note": "instanced at well centres from the fitted grid. Ring = next well only; dot = done; future wells are not drawn. The red flash reuses a WellRing instance with the wrong colour." },
+    { "name": "TubeRack [PREVIEW STAND-IN]", "position_cm": { "x": -13.9, "y": -40, "z": -45 }, "size_cm": { "x": 9, "y": 2.5, "z": 7 }, "frame": "world", "relation": "on Bench; near Plate (3 cm gap: rack x -18.4..-9.4, plate edge -6.4)", "note": "top face y = -37.5" },
+    { "name": "Tubes x43", "position_cm": { "x": -13.9, "y": -39.5, "z": -45 }, "size_cm": { "x": 7.8, "y": 4, "z": 5.8 }, "frame": "world", "relation": "in TubeRack", "note": "tube(row r=0..5, i=0..7) at x = -13.9 + (i-3.5)*1.0, z = -47.5 + 1.0*r, base y -39.5. Rows: 0 Standards (1:600..1:76800 left to right), 1-4 Samples 1-4 (1:300..1:38400), 5 QC1..QC3 (i=0..2). Tube index = r*8+i, 43 total." },
+    { "name": "RackArrow", "position_cm": { "x": -7.9, "y": -38.55, "z": -48.15 }, "size_cm": { "x": 1.5, "y": 0.05, "z": 1.0 }, "frame": "world", "relation": "near Plate left edge, in the gap toward the rack", "note": "z follows the lit row (-48.15 + 0.9*r). Points -X toward the rack. Shown only while the glowing tube is out of the frustum." },
+    { "name": "Pipette [PREVIEW STAND-IN]", "position_cm": { "x": 10.9, "y": -40, "z": -45 }, "size_cm": { "x": 3, "y": 3, "z": 25 }, "frame": "world", "relation": "on Bench; near Plate (3 cm right: x 9.4..12.4)", "note": "lies along Z, tip pointing away at local z = -12.5 (world tip (10.9,-39.6,-57.5)) through a TipPoint child. IK Interactable + InteractableManipulation (translate only). Box collider 3x3x25. Stays where released." },
+    { "name": "StepLabelRoot (WellLitStepLabelUI)", "position_cm": { "x": 6.9, "y": -36.6, "z": -48.15 }, "size_cm": { "x": 16, "y": 1.2, "z": 0.1 }, "frame": "world", "rotation_deg": { "x": -65, "y": 0, "z": 0 }, "note": "left-anchored text starting just past the plate's right edge. z tracks the lit row (-48.15 + 0.9*r). Lifted above the pipette's top face (-37.0). Text about 1 cm tall, near-white." },
+    { "name": "StatusLineRoot (WellLitStatusLineUI)", "position_cm": { "x": 0, "y": -39.4, "z": -51.5 }, "size_cm": { "x": 24, "y": 1.2, "z": 0.1 }, "frame": "world", "rotation_deg": { "x": -60, "y": 0, "z": 0 }, "relation": "near Plate (just past its back edge, -49.25)", "note": "a single centred line that does not overlap the plate" },
+    { "name": "ControlsRoot (WellLitControlsUI: Done / Start a new plate)", "position_cm": { "x": 0, "y": -39.4, "z": -38.6 }, "size_cm": { "x": 4, "y": 1.6, "z": 0.5 }, "frame": "world", "rotation_deg": { "x": -55, "y": 0, "z": 0 }, "relation": "near Plate (just in front of the near edge, -40.75)", "note": "Done (4 cm wide) and Start a new plate (about 7 cm wide) share this pose and are mutually exclusive" },
+    { "name": "StandInTagsRoot (WellLitStandInTagsUI)", "position_cm": { "x": 0, "y": -39.8, "z": -45 }, "size_cm": { "x": 50, "y": 0.6, "z": 30 }, "frame": "world", "note": "small light tags (about 0.5 cm text), each 'preview stand-in'. Bench at (-22,-39.8,-30); Plate at (-6,-39.8,-39.6), clear of Done (x -2..2); Rack at (-13.9,-39.8,-40.6); Pipette tag parented to the Pipette at local (0,3.2,6) so it moves with it." }
+  ],
+  "script_plan": {
+    "files": [
+      "Assets/Scripts/WellLitMain.ts",
+      "Assets/Scripts/WellLitPlateLayout.ts",
+      "Assets/Scripts/WellLitState.ts",
+      "Assets/Scripts/WellLitPlateGeometry.ts",
+      "Assets/Scripts/WellLitTipSource.ts",
+      "Assets/Scripts/WellLitPreviewPipette.ts",
+      "Assets/Scripts/WellLitPlateView.ts",
+      "Assets/Scripts/WellLitRackView.ts",
+      "Assets/Scripts/WellLitVisibility.ts",
+      "Assets/Scripts/WellLitSceneContracts.ts",
+      "Assets/Scripts/WellLitStepLabelUI.ts",
+      "Assets/Scripts/WellLitStatusLineUI.ts",
+      "Assets/Scripts/WellLitControlsUI.ts",
+      "Assets/Scripts/WellLitStandInTagsUI.ts"
+    ],
+    "ownership": {
+      "WellLitMain.ts": "@component on WellLitRoot. Orchestrates the phases fitting -> fitted(2 s) -> running -> complete. Wires the TipSource release to dispenseAt, UI events, per-frame visibility, and pulse/arrow. Holds the public test API.",
+      "WellLitPlateLayout.ts": "Pure data, no scene access. The CDC FINAL.TPL 94-transfer fill order: Transfer {index, wellId, group ('Standard'|'Sample 1'..'Sample 4'|'QC 1'..'QC 3'), dilution|null, tubeIndex}. formatStepLabel(t) gives 'Standard · 1:600 · 1 of 94' or 'QC 1 · 89 of 94'. BLANK_WELLS = ['G12','H12'].",
+      "WellLitState.ts": "Pure state, no scene access. phase, stepIndex, doneWells:Set, wrongCount, lastWrongWell. submitWell(id) returns 'correct'|'wrong'|'ignored'. Also labelText/statusText derivation ('That's D7. Next is D6.', 'next: D6', 'Plate fitted · 94 wells · CDC FINAL.TPL', 'Plate loaded · 94 of 94 · N wrong wells').",
+      "WellLitPlateGeometry.ts": "Pure math. fitFromCorners(a1World, h12World) builds the grid. wellWorldPosition(id). nearestWell(worldPos, radiusCm=0.45) returns the wellId or null. Plate-plane XZ distance plus a max tip height above the plate.",
+      "WellLitTipSource.ts": "Interface TipSource { getTipWorldPosition(): vec3; onRelease: PublicApi<vec3>; onGrab: PublicApi<void>; setEnabled(on:boolean): void }. Keeps tip finding separate from the dispense logic so hand tracking can be swapped in later.",
+      "WellLitPreviewPipette.ts": "@component on the Pipette stand-in. Implements TipSource using the IK Interactable plus InteractableManipulation grab. Release emits the TipPoint world position. Clamps the tip to at least 0.5 cm above the plate top while held. Stays where released.",
+      "WellLitPlateView.ts": "@component. Plate outline, FitTargetA1/H12 IK Interactables (onCornerTapped event), WellRing/WellDot instancing, flashWrong(id), pulseNext(times), hide/show overlays.",
+      "WellLitRackView.ts": "@component. 43 Tube instances, setGlow(tubeIndex|-1) with a cloned material per tube, RackArrow pose and visibility, getTubeWorldPosition(i).",
+      "WellLitVisibility.ts": "Pure helper. isPointInFrustum(camera, worldPos, marginNdc). isBoundsInView(camera, corners[]). Used every frame for the plate (any corner in view) and the glowing tube.",
+      "WellLitSceneContracts.ts": "Stable SceneObject names (including '[PREVIEW STAND-IN]' suffixes), GeneratedMeshes paths, and layout constants (well pitch 0.9, plate centre, bench top -40) taken from this plan.",
+      "WellLitStepLabelUI.ts": "UIKit passive view. Step label text and its row-following pose.",
+      "WellLitStatusLineUI.ts": "UIKit passive view. A single status line.",
+      "WellLitControlsUI.ts": "UIKit passive view. Done and Start a new plate buttons (mutually exclusive). Emits intent only.",
+      "WellLitStandInTagsUI.ts": "UIKit passive view. Small light 'preview stand-in' tags for the bench, plate, rack, and pipette."
+    },
+    "public_test_api": {
+      "class": "WellLitMain (find through SceneObject 'WellLitRoot' getComponent)",
+      "methods": [
+        "tapWell(id: string): void  // during fitting: 'A1' then 'H12' fits; same path as a FitTarget pinch",
+        "dispenseAt(worldPos: vec3): 'correct' | 'wrong' | 'miss' | 'ignored'  // the same code path TipSource.onRelease uses",
+        "releaseTipAt(worldPos: vec3): 'correct' | 'wrong' | 'miss' | 'ignored'  // moves the pipette so its tip is at worldPos, then releases",
+        "pressDone(): void  // same path as the Done button",
+        "newPlate(): void",
+        "getWellWorldPosition(id: string): vec3",
+        "getTubeWorldPosition(index: number): vec3",
+        "setPlateVisibleOverride(visible: boolean | null): void  // null = use the camera frustum (default)",
+        "getState(): { phase: 'fitting'|'fitted'|'running'|'complete'; stepIndex: number; nextWell: string|null; doneWells: string[]; wrongCount: number; labelText: string; statusText: string; tubeGlowIndex: number; pulseCount: number; arrowVisible: boolean; plateVisible: boolean; lastWrongWell: string|null }"
+      ],
+      "notes": "pulseCount is a cumulative count of look-back pulses (it goes up by 2 on each return to view). Fit confirmation lasts fitConfirmSeconds (default 2), so tests wait about 2.2 s or read phase."
+    },
+    "exposure_plan": {
+      "WellLitMain": ["hitRadiusCm 0.45 (slider 0.2-1.0)", "fitConfirmSeconds 2", "pulseTimes 2", "wrongFlashSeconds 0.6", "maxTipHeightCm 6", "refs: plateView, rackView, previewPipette, stepLabelUI, statusLineUI, controlsUI, standInTagsUI, camera"],
+      "WellLitPlateView": ["ringColor cyan", "dotColor cyan-white", "wrongColor red", "outlineColor pale grey", "refs: WellRing/WellDot meshes + materials"],
+      "WellLitRackView": ["glowColor amber", "idleTubeColor clear/pale", "refs: Tube mesh, RackArrow object"],
+      "WellLitPreviewPipette": ["minTipClearanceCm 0.5", "refs: TipPoint SceneObject, Interactable, InteractableManipulation"]
+    },
+    "build_order": [
+      "1 basic flow: Layout + State + Geometry + Main, using pressDone and dispenseAt, with labels and status text working",
+      "2 the PreviewPipette grab and release through TipSource; fit targets",
+      "3 detail: wrong flash, frustum visibility with pulse x2 and 'next: D6', tube-out-of-view arrow, end state with Start a new plate, stand-in tags"
+    ],
+    "leaf_plan": [
+      "C1 Fit: tapWell('A1'), tapWell('H12'). Expect statusText 'Plate fitted · 94 wells · CDC FINAL.TPL'. After 2.2 s: phase 'running', nextWell 'A1', labelText 'Standard · 1:600 · 1 of 94', tubeGlowIndex 0.",
+      "C2 Right well: dispenseAt(getWellWorldPosition('A1')) gives 'correct', doneWells contains A1, nextWell 'A2', and the label reads '... 2 of 94'. Then pressDone() gives nextWell 'A3'. Also check that a release 0.4 cm off-centre still counts and one 0.6 cm off is a miss.",
+      "C3 Wrong well: dispenseAt(pos('D7')) gives 'wrong', labelText 'That's D7. Next is <next>.', stepIndex and doneWells are unchanged, and wrongCount is +1.",
+      "C4 Look away: rotate the camera away (fallback: setPlateVisibleOverride(false)), then back. Expect pulseCount +2, labelText 'next: <well>', and stepIndex unchanged.",
+      "C5 Whole plate: 94 x dispenseAt(nextWell position), with 1 wrong mixed in. Expect phase 'complete', 94 doneWells, G12/H12 absent, statusText 'Plate loaded · 94 of 94 · 1 wrong wells', and the new-plate button shown."
+    ]
+  },
+  "ui_api": [
+    { "path": "Assets/Scripts/WellLitStepLabelUI.ts", "class_name": "WellLitStepLabelUI", "root": "StepLabelRoot", "public_methods": ["setText(text: string): void", "setAnchorWorld(position: vec3): void", "setVisible(visible: boolean): void", "getText(): string"], "events": [] },
+    { "path": "Assets/Scripts/WellLitStatusLineUI.ts", "class_name": "WellLitStatusLineUI", "root": "StatusLineRoot", "public_methods": ["setText(text: string): void", "setVisible(visible: boolean): void", "getText(): string"], "events": [] },
+    { "path": "Assets/Scripts/WellLitControlsUI.ts", "class_name": "WellLitControlsUI", "root": "ControlsRoot", "public_methods": ["showDone(): void", "hideDone(): void", "setDoneEnabled(enabled: boolean): void", "showNewPlate(): void", "hideNewPlate(): void"], "events": ["onDone: PublicApi<void>", "onNewPlate: PublicApi<void>"] },
+    { "path": "Assets/Scripts/WellLitStandInTagsUI.ts", "class_name": "WellLitStandInTagsUI", "root": "StandInTagsRoot", "public_methods": ["setTagsVisible(visible: boolean): void"], "events": [] }
+  ],
+  "music_included": false
+}

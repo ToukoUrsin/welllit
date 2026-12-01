@@ -1,0 +1,23 @@
+{
+  "step": "bootstrap-refit",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "colliders runtime-created by WellLitMain/WellLitPlateView/WellLitPreviewPipette (createComponent Physics.*); no wire-time box.size to refit",
+    "World AABBs measured with measure-world-aabb.ts (transform-chain walk, fallback-immune; copied to .clad/measure-world-aabb.ts). Every placed mesh's worldAabbCm equals aabb_cm within float precision. Single x100 import scale on the geometry node, local extents in metres, so there is no wrapper-scale leak.",
+    "Tube/WellRing/WellDot are not placed in the scene because scripts build them with MeshBuilder, so they were not measured",
+    "No drift was found, so nothing was written and the project was not saved. The runtime log check used the hidden Headless Preview, so no user preview panel was refreshed."
+  ],
+  "retries": 0,
+  "refit": [
+    {"mesh": "Bench", "drifted": false, "box_size_before": null, "box_size_after": null},
+    {"mesh": "Plate", "drifted": false, "box_size_before": null, "box_size_after": null},
+    {"mesh": "TubeRack", "drifted": false, "box_size_before": null, "box_size_after": null},
+    {"mesh": "RackArrow", "drifted": false, "box_size_before": null, "box_size_after": null},
+    {"mesh": "Pipette", "drifted": false, "box_size_before": null, "box_size_after": null}
+  ],
+  "issues": [],
+  "mesh_defects": [],
+  "project_saved": false,
+  "runtime_log_status": "clean"
+}

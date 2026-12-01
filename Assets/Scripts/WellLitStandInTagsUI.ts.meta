@@ -1,0 +1,63 @@
+- !<AssetImportMetadata/dbb86ae9-a891-4c43-bcbd-7442a20b9beb>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 1a6e3cb4-5619-47a7-8fc3-95ece01dfe6c
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 1a6e3cb4-5619-47a7-8fc3-95ece01dfe6c
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> da905723-0e5c-439e-af89-c75222e399d1
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/da905723-0e5c-439e-af89-c75222e399d1>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: a1d15430-1963-459f-89c9-10484524cc8e
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    startVisible: false
+    tagHosts: false
+    tagOpacity: false
+    tagText: false
+    tagTextSize: false
+    tagTiltDeg: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - tagHosts: !<reference.SceneObject[]>
+        []
+      tagText: preview stand-in
+      startVisible: true
+      tagTextSize: !<float> 16.000000
+      tagOpacity: 0.800000
+      tagTiltDeg: !<float> -65.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject[] tagHosts = {} {"hint":"Tag host SceneObjects (BenchTag, PlateTag, RackTag, PipetteTag)"}'
+    - '// @input string tagText = "preview stand-in" {"hint":"Label shown on every tag"}'
+    - '// @input bool startVisible = true {"hint":"Whether tags are visible at start"}'
+    - '// @input float tagTextSize = 60 {"hint":"Typography size (font units, not cm). Measured ~100 units per 1 cm cap height: 60 ~= 0.6 cm"}'
+    - '// @input float tagOpacity = 0.8 {"hint":"Label opacity (additive display: lower = subtler)"}'
+    - '// @input float tagTiltDeg = -65 {"hint":"World X tilt in degrees so each tag lies on the bench tilted toward the eye"}'

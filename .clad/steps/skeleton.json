@@ -1,0 +1,49 @@
+{
+  "step": "skeleton",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Apply 1 refused 4 of 5 _prefab children ('Prefab not found: @asset:GeneratedMeshes/<Name>.glb'): the GLB's mesh and ObjectPrefab share one path, so the path resolved ambiguously. Apply 2 re-created them with @id:<ObjectPrefab uuid>. Downstream steps should reference GLB prefabs by @id, not @asset path.",
+    "Apply 2 also sent an empty, malformed RenderMeshVisual modify that errored ('Scene object not found'). It changed nothing.",
+    "The GLBs carry no material (mainMaterial null, so they would not render). Created 5 light unlit materials at Assets/WellLit{Bench,Plate,Rack,Pipette,Arrow}Mat.mat in apply 1. Assigned them to each geometry_0 RenderMeshVisual with one ExecuteEditorCode call, because no apply budget was left.",
+    "Created empty UI anchor roots (StepLabelRoot, StatusLineRoot, ControlsRoot, StandInTagsRoot) at their planned poses because the orchestrator asked for them. They have no components. bootstrap-ui should adopt them by name.",
+    "Tubes and WellMarkers are empty containers. No Tube, WellRing or WellDot instances were placed, because scripts create those at runtime.",
+    "TipPoint local y=0.4 comes from the plan's world tip (10.9,-39.6,-57.5).",
+    "Saved the project with model.project.save()."
+  ],
+  "retries": 1,
+  "applies_used": 2,
+  "apply_errors": [
+    "apply1: Prefab not found @asset:GeneratedMeshes/{Bench,Plate,TubeRack,RackArrow}.glb (fixed in apply2 via @id)",
+    "apply2: modify @component:Pipette [PREVIEW STAND-IN]/.../geometry_0.RenderMeshVisual not found (empty modify, no effect)"
+  ],
+  "created_roots": [
+    {"name": "WellLitRoot", "parent": null, "local_position_cm": [0,0,0], "local_rotation_deg": [0,0,0]},
+    {"name": "Bench [PREVIEW STAND-IN]", "parent": "WellLitRoot", "local_position_cm": [0,-42,-45], "local_rotation_deg": [0,0,0]},
+    {"name": "Plate [PREVIEW STAND-IN]", "parent": "WellLitRoot", "local_position_cm": [0,-40,-45], "local_rotation_deg": [0,0,0]},
+    {"name": "PlateOutline", "parent": "WellLitRoot", "local_position_cm": [0,-38.55,-45], "local_rotation_deg": [0,0,0]},
+    {"name": "FitTargetA1", "parent": "WellLitRoot", "local_position_cm": [-4.95,-38.4,-48.15], "local_rotation_deg": [0,0,0]},
+    {"name": "FitTargetH12", "parent": "WellLitRoot", "local_position_cm": [4.95,-38.4,-41.85], "local_rotation_deg": [0,0,0]},
+    {"name": "WellMarkers", "parent": "WellLitRoot", "local_position_cm": [0,-38.55,-45], "local_rotation_deg": [0,0,0]},
+    {"name": "TubeRack [PREVIEW STAND-IN]", "parent": "WellLitRoot", "local_position_cm": [-13.9,-40,-45], "local_rotation_deg": [0,0,0]},
+    {"name": "Tubes", "parent": "WellLitRoot", "local_position_cm": [-13.9,-39.5,-45], "local_rotation_deg": [0,0,0]},
+    {"name": "RackArrow", "parent": "WellLitRoot", "local_position_cm": [-7.9,-38.55,-48.15], "local_rotation_deg": [0,0,0]},
+    {"name": "Pipette [PREVIEW STAND-IN]", "parent": "WellLitRoot", "local_position_cm": [10.9,-40,-45], "local_rotation_deg": [0,0,0]},
+    {"name": "TipPoint", "parent": "Pipette [PREVIEW STAND-IN]", "local_position_cm": [0,0.4,-12.5], "local_rotation_deg": [0,0,0]},
+    {"name": "StepLabelRoot", "parent": "WellLitRoot", "local_position_cm": [6.9,-36.6,-48.15], "local_rotation_deg": [-65,0,0]},
+    {"name": "StatusLineRoot", "parent": "WellLitRoot", "local_position_cm": [0,-39.4,-51.5], "local_rotation_deg": [-60,0,0]},
+    {"name": "ControlsRoot", "parent": "WellLitRoot", "local_position_cm": [0,-39.4,-38.6], "local_rotation_deg": [-55,0,0]},
+    {"name": "StandInTagsRoot", "parent": "WellLitRoot", "local_position_cm": [0,-39.8,-45], "local_rotation_deg": [0,0,0]}
+  ],
+  "instantiated": [
+    {"mesh": "Assets/GeneratedMeshes/Bench.glb", "object_name": "Bench [PREVIEW STAND-IN]/BenchMesh", "position_cm": [0,-42,-45], "count": 1, "material": "WellLitBenchMat.mat"},
+    {"mesh": "Assets/GeneratedMeshes/Plate.glb", "object_name": "Plate [PREVIEW STAND-IN]/PlateMesh", "position_cm": [0,-40,-45], "count": 1, "material": "WellLitPlateMat.mat"},
+    {"mesh": "Assets/GeneratedMeshes/TubeRack.glb", "object_name": "TubeRack [PREVIEW STAND-IN]/TubeRackMesh", "position_cm": [-13.9,-40,-45], "count": 1, "material": "WellLitRackMat.mat"},
+    {"mesh": "Assets/GeneratedMeshes/RackArrow.glb", "object_name": "RackArrow/RackArrowMesh", "position_cm": [-7.9,-38.55,-48.15], "count": 1, "material": "WellLitArrowMat.mat"},
+    {"mesh": "Assets/GeneratedMeshes/Pipette.glb", "object_name": "Pipette [PREVIEW STAND-IN]/PipetteMesh", "position_cm": [10.9,-40,-45], "count": 1, "material": "WellLitPipetteMat.mat"}
+  ],
+  "prefab_asset_ids": {"Bench": "d72c8a77-34d5-42da-98d5-28635b6cc2ba", "Plate": "5fb19e81-20b6-4668-a724-4fb8264d6b0b", "TubeRack": "438314f1-3ced-44e2-acb8-7cdbb56277e5", "Tube": "d0c844d0-c6da-4fd2-8ac1-55c21f9dc280", "Pipette": "317fa456-d41d-462f-97c4-4dc89e2db24c", "WellRing": "ff6bc026-63ea-4b15-989f-20bca58119bc", "WellDot": "e0c31100-1f98-466c-a495-0bdbd24c7e2f", "RackArrow": "0a68d995-aaf5-4e57-8f57-1f450010da7f"},
+  "runtime_bounds_WellLitRoot_cm": {"min": [-30,-42,-65], "max": [30,0,0]},
+  "visible_confirmed": true,
+  "project_saved": true
+}

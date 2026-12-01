@@ -1,0 +1,33 @@
+{
+  "step": "ui",
+  "status": "ok",
+  "mode": "fix",
+  "errors": [],
+  "deviations": [
+    "Scene-serialized inputs were overriding code defaults, so they were updated via the Editor API and the project saved: StepLabelRoot textSize 90, rectWidth 15, rectHeight 3.6; StatusLineRoot textSize 65, rectSize (26,1.6); StandInTagsRoot tagTextSize 60. The code also treats the old first-build values (48/16/1.2, tags 16) as 'use the new default'.",
+    "Stand-in tags render on two lines ('preview' / 'stand-in', about 6 cm wide) because a single line at about 0.6 cm cap height is about 11 cm wide and collided with the neighbouring Rack/Plate tags (hosts 8 cm apart) and the Done button.",
+    "Step label: the anchor is at x=6.9 and the text starts there, so even the two-line block (first line about 15 cm at size 90) runs past the pipette (x=10.9) and off the right edge of the Preview 1 frame. Placement belongs to WellLitMain/plan, not ui. This was checked visually with temporary copies placed in view, which were then removed.",
+    "UIKit standalone ElementContent creates its Text with VerticalOverflow.Truncate sized to one measured line, which dropped the second line. StepLabel and StandInTags force VerticalOverflow.Overflow with an idempotent LateUpdate check."
+  ],
+  "retries": 0,
+  "modules": [
+    {"path": "Assets/Scripts/WellLitStepLabelUI.ts", "class_name": "WellLitStepLabelUI",
+     "public_methods": ["setText(text: string): void", "setAnchorWorld(position: vec3): void", "setVisible(visible: boolean): void", "getText(): string", "setTextSize(size: number): void", "static formatForDisplay(text: string): string"], "events": []},
+    {"path": "Assets/Scripts/WellLitStatusLineUI.ts", "class_name": "WellLitStatusLineUI",
+     "public_methods": ["setText(text: string): void", "setVisible(visible: boolean): void", "getText(): string", "setTextSize(size: number): void"], "events": []},
+    {"path": "Assets/Scripts/WellLitControlsUI.ts", "class_name": "WellLitControlsUI",
+     "public_methods": ["showDone(): void", "hideDone(): void", "setDoneEnabled(enabled: boolean): void", "showNewPlate(): void", "hideNewPlate(): void", "pressDone(): void", "pressNewPlate(): void"],
+     "events": ["onDone: PublicApi<void>", "onNewPlate: PublicApi<void>"]},
+    {"path": "Assets/Scripts/WellLitStandInTagsUI.ts", "class_name": "WellLitStandInTagsUI",
+     "public_methods": ["setTagsVisible(visible: boolean): void", "getTagsVisible(): boolean"], "events": [], "optional_inputs_added": ["tagTiltDeg:number=-65"]}
+  ],
+  "fixes": {
+    "stand-in-labelling": "Tags use size 60 (about 0.6 cm cap height), alpha 0.8, near-white, on a runtime child 'StandInTagContent' lifted 0.75 cm and held at world X tilt -65 deg every LateUpdate, so the PipetteTag stays flat when the pipette moves. Verified in Preview 1 (all four tags read 'preview / stand-in').",
+    "step-label": "Size 90 (about 0.9 cm cap height), rect 15x3.6, left-aligned from the anchor and vertically centred on it. 'X · Y · n of N' is shown as 'X · Y' / 'n of N'; two-sentence messages break at the sentence. Auto-wrap is off when there are explicit breaks. getText() returns the exact original string.",
+    "status-line": "Size 65 (about 0.65 cm cap height), rect 26x1.6, wrapText=false. Verified as one line, about 19 cm wide."
+  },
+  "ui_packages": {
+    "UIKit": {"installed_version": "4.0.0", "contract": "references/uikit-4.0.md", "imports_verified": true},
+    "InteractionKit": {"installed_version": "4.0.0"}
+  }
+}

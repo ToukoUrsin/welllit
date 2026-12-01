@@ -1,0 +1,29 @@
+{
+  "step": "audit-runtime",
+  "status": "partial",
+  "errors": [],
+  "deviations": [
+    "Scene saved: Assets/Scene.scene and lens.esproj were last written at 21:50:24, which is after bootstrap-scripts wired the scene and saved it (project_saved true). Every authored root name is in the file. bootstrap-refit made no writes, so there was nothing new to save. The orchestrator installed the Leaf and Bitmoji 3D packages after that save (compile at 21:53-21:54). Saving those is up to the orchestrator.",
+    "ThemeManager: there is exactly one, it is the first scene root, and _theme is System3 in Scene.scene. IK 4.0.0 is installed, so the kit is UIKit 4.0 and System3 is the correct theme.",
+    "Debris: searching 484 runtime objects for ZZProbe found nothing. Every enabled object under WellLitRoot maps to a planned root or a child its script builds.",
+    "Mesh sizes, each read in one runtime snapshot with its full ancestor chain. Bench rendered 60x2x40 (aabb 60x2x40). Plate 12.8x1.4x8.5 (aabb 12.8x1.4x8.5). TubeRack 9x2.5x7 (aabb 9x2.5x7). In each chain the *Mesh prefab root has localScale 100 and every wrapper above it (stand-in root, WellLitRoot) is 1, so the x100 import scale is applied once. The MeshBuilder pipette (PipetteVisual) renders 2.2x3.1x24.6 (aabb 3x3x25) and Tube_0 renders 0.8x3.5x0.8 (aabb 0.8x4x0.8). Both are at scale 1 and within 2x.",
+    "Start state matches the brief. FitTargetA1 is shown and H12 is hidden. StepLabelRoot, RackArrow, FitGrid and the done dots are hidden. The status line reads 'Tap A1, then H12 to fit the plate.' in light colour (0.94, 0.97, 1) at z=-51.5, behind the plate's far edge. The 4 cm Done button sits in front of the plate's near edge, at z -39.5 to -37.7 (the edge is at -40.75). Rack, plate and pipette all sit on the bench top at y=-40.",
+    "Status-line text is about 0.4 cm cap height (size 40, measured from the top capture). The brief gives no size for this line, so it is noted here, not flagged.",
+    "Before the plate is fitted, the Done label is drawn at alpha 0.35 on the dark UIKit plate. That reads as an intentional 'inactive until fitted' state (the brief says Done does nothing before the fit). On an additive display it will look very faint. Noted, not flagged.",
+    "Not verified: the step label's 1 cm size and its placement, the end-state line, the wrong-well flash and marks spawned on interaction. None of these exist while the lens is at rest, and this step cannot drive gestures. The orchestrator's play-through owns them.",
+    "I captured from the Headless Preview only, with no refresh or recompile. The preview camera's 35 cm framing was not re-captured; I used orthographic top and front views."
+  ],
+  "retries": 1,
+  "issues": [
+    {
+      "category": "stand-in-labelling",
+      "severity": "soft",
+      "file": "Assets/Scripts/WellLitStandInTagsUI.ts",
+      "detail": "The 'preview stand-in' tags (BenchTag, PlateTag, RackTag and PipetteTag, Text size 16, alpha 0.8) render at about 0.15-0.2 cm cap height. That is about 2 px at 23 px/cm in the front capture, so they can't be read from the ~35-40 cm preview camera. The brief asks to 'keep it obvious in the scene, and label it as the preview stand-in'. Raise the tag text size to about 1 cm cap height (Text size ~90-100 on this scale, versus 40 for the 0.4 cm status line), or tilt the tags toward the camera like the status line (-60 deg X). Right now they stand vertical, facing +Z, at bench level.",
+      "responsible_step": "ui"
+    }
+  ],
+  "scene_saved": true,
+  "debris_found": [],
+  "runtime_log_status": "clean"
+}

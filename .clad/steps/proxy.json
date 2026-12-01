@@ -1,0 +1,155 @@
+{
+ "step": "proxy",
+ "status": "ok",
+ "errors": [],
+ "deviations": [
+  "python3 on PATH is the WindowsApps stub; used C:/msys64/ucrt64/bin/python3"
+ ],
+ "retries": 0,
+ "proxies": [
+  {
+   "name": "Bench",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Bench.glb",
+   "status": "ok",
+   "primitive": "box",
+   "target_size_cm": {
+    "x": 60,
+    "y": 2,
+    "z": 40
+   },
+   "aabb_cm": [
+    60,
+    2,
+    40
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  },
+  {
+   "name": "Plate",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Plate.glb",
+   "status": "ok",
+   "primitive": "box",
+   "target_size_cm": {
+    "x": 12.8,
+    "y": 1.4,
+    "z": 8.5
+   },
+   "aabb_cm": [
+    12.8,
+    1.4,
+    8.5
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  },
+  {
+   "name": "TubeRack",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/TubeRack.glb",
+   "status": "ok",
+   "primitive": "box",
+   "target_size_cm": {
+    "x": 9,
+    "y": 2.5,
+    "z": 7
+   },
+   "aabb_cm": [
+    9,
+    2.5,
+    7
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  },
+  {
+   "name": "Tube",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Tube.glb",
+   "status": "ok",
+   "primitive": "cylinder",
+   "target_size_cm": {
+    "x": 0.8,
+    "y": 4,
+    "z": 0.8
+   },
+   "aabb_cm": [
+    0.8,
+    4,
+    0.8
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  },
+  {
+   "name": "Pipette",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Pipette.glb",
+   "status": "ok",
+   "primitive": "box",
+   "target_size_cm": {
+    "x": 3,
+    "y": 3,
+    "z": 25
+   },
+   "aabb_cm": [
+    3,
+    3,
+    25
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  },
+  {
+   "name": "WellRing",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/WellRing.glb",
+   "status": "ok",
+   "primitive": "cylinder",
+   "target_size_cm": {
+    "x": 0.9,
+    "y": 0.05,
+    "z": 0.9
+   },
+   "aabb_cm": [
+    0.9,
+    0.05,
+    0.9
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  },
+  {
+   "name": "WellDot",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/WellDot.glb",
+   "status": "ok",
+   "primitive": "cylinder",
+   "target_size_cm": {
+    "x": 0.45,
+    "y": 0.05,
+    "z": 0.45
+   },
+   "aabb_cm": [
+    0.45,
+    0.05,
+    0.45
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  },
+  {
+   "name": "RackArrow",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/RackArrow.glb",
+   "status": "ok",
+   "primitive": "plane",
+   "target_size_cm": {
+    "x": 1.5,
+    "y": 0.05,
+    "z": 1.0
+   },
+   "aabb_cm": [
+    1.5,
+    0.05,
+    1.0
+   ],
+   "grounded": true,
+   "replaced_by_step": "mesh"
+  }
+ ]
+}

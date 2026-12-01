@@ -1,0 +1,33 @@
+{
+  "step": "bootstrap-scripts",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Apply 1 used VirtualScene modify _addComponents to attach WellLitMain, WellLitPlateView, WellLitRackView and WellLitPreviewPipette to the existing skeleton roots (applied 8, 0 errors). No roots were re-created.",
+    "Apply 2 was a VirtualScene modify on the 'components.WellLitPlateView.*' path. Validation refused it ('WellLitPlateView#0 not found'). Nothing was mutated, but it counts against the budget. With no applies left, I wired all 19 refs (7 script-component refs, camera, 9 SceneObject refs, 2 material refs) with one batched scene-graphql setProperty REFERENCE mutation using plain-string UUIDs. Script-component refs must take that path regardless.",
+    "Every ref read back as non-null on the edit scene.",
+    "Explicit defaults (hitRadiusCm 0.45, fitConfirmSeconds 2, pulseTimes 2, wrongFlashSeconds 0.6, maxTipHeightCm 6, minTipClearanceCm 0.5) already serialized at the manifest values after recompile, so I did not write them again. The minTipClearanceCm setProperty read back as unchanged at 0.5.",
+    "The other inputs (colors, showRims/showHoles, hideProxyMesh, buildSilhouette, debug flags) keep their literal in-code defaults, which are sensible.",
+    "UI inputs from bootstrap-ui were not re-wired. StatusLineRoot.WellLitStatusLineUI.textSize serializes as 0, but the script falls back to DEFAULT_TEXT_SIZE when the value is <= 0, so this is harmless.",
+    "Camera wired to Camera Object's Camera component (00000000-0000-0065-0000-000000000065).",
+    "Moved the preview camera in both 'Preview 1' and the Headless Preview to (0,-4,-25) looking at (0,-38.6,-45), which gives pitch about -60 deg. Resumed Preview 1.",
+    "No wire-time colliders were created. The views and pipette create their interactables and colliders at runtime.",
+    "Placement uses real GetBoundingBox values; none came back as round-cube fallbacks. Bench [-30..30, -42..-40, -65..-25]. Plate [-6.4..6.4, -40..-38.6, -49.25..-40.75]. Rack [-18.4..-9.4, -40..-37.5, -48.5..-41.5]. Pipette [9.4..12.4, -40..-37, -57.5..-32.5]. Rack-plate and plate-pipette gaps are 3 cm each, and everything sits on the bench top (y=-40) inside its footprint. The z=-110 viewport band does not apply to this tabletop layout, which is framed by the plan's pitched camera."
+  ],
+  "retries": 0,
+  "applies_used": 2,
+  "wired_inputs": [
+    "WellLitMain.plateView", "WellLitMain.rackView", "WellLitMain.previewPipette",
+    "WellLitMain.stepLabelUI", "WellLitMain.statusLineUI", "WellLitMain.controlsUI", "WellLitMain.standInTagsUI", "WellLitMain.camera",
+    "WellLitPlateView.outlineRoot", "WellLitPlateView.fitTargetA1", "WellLitPlateView.fitTargetH12", "WellLitPlateView.markersRoot", "WellLitPlateView.baseMaterial",
+    "WellLitRackView.tubesRoot", "WellLitRackView.rackArrow", "WellLitRackView.arrowProxyMesh", "WellLitRackView.baseMaterial",
+    "WellLitPreviewPipette.tipPoint", "WellLitPreviewPipette.proxyMesh", "WellLitPreviewPipette.minTipClearanceCm"
+  ],
+  "apply_errors": ["apply2: components.WellLitPlateView.outlineRoot -> 'WellLitPlateView#0 not found (only 0 of type)' (validation refusal, applied 0); wiring done via scene-graphql REFERENCE instead"],
+  "placement": {"overlaps": [], "containment_violations": [], "viewport_escapes": []},
+  "synckit_hygiene": null,
+  "project_saved": true,
+  "created_roots": [],
+  "screenshot_paths": ["C:/Users/touko/.claude/projects/C--hk-lens/7ae2417a-7c43-411d-acd9-651f9a06d632/tool-results/mcp-lens-studio-blob-1796154641244-5wdgka.jpg"],
+  "runtime_log_status": "clean"
+}

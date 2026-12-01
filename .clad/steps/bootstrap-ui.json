@@ -1,0 +1,37 @@
+{
+  "step": "bootstrap-ui",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "ThemeManager already existed as the first root with _theme=System3. I reused it and did not create a second one.",
+    "The four UI surface roots (StepLabelRoot, StatusLineRoot, ControlsRoot, StandInTagsRoot) came from skeleton. I adopted them by name and attached each UI ScriptComponent with _addComponents.",
+    "The orchestrator asked me to wire the UI inputs. The UI scripts were already compiled, so I set doneButtonHost, newPlateButtonHost, doneIcon and newPlateIcon in the same apply and read them back as bound. I wired tagHosts (an array) with one scene-graphql setProperty REFERENCE call and confirmed it changed. bootstrap-scripts does not need to re-wire these.",
+    "I converted the tag positions from world to local under StandInTagsRoot at (0,-39.8,-45): BenchTag (-22,0,15), PlateTag (-6,0,5.4), RackTag (-13.9,0,4.4). PipetteTag is at local (0,3.2,6) under Pipette [PREVIEW STAND-IN].",
+    "No material asset was created. No script references Component.Image or ImageMaterial.mat, and no UI module calls requireAsset.",
+    "Saved the scene with model.project.save()."
+  ],
+  "retries": 0,
+  "applies_used": 1,
+  "created_roots": [
+    {"name": "ThemeManager", "parent": null, "reused": true},
+    {"name": "StepLabelRoot", "parent": "WellLitRoot", "reused": true},
+    {"name": "StatusLineRoot", "parent": "WellLitRoot", "reused": true},
+    {"name": "ControlsRoot", "parent": "WellLitRoot", "reused": true},
+    {"name": "StandInTagsRoot", "parent": "WellLitRoot", "reused": true},
+    {"name": "DoneButtonHost", "parent": "ControlsRoot", "local_position_cm": [0,0,0]},
+    {"name": "NewPlateButtonHost", "parent": "ControlsRoot", "local_position_cm": [0,0,0]},
+    {"name": "BenchTag", "parent": "StandInTagsRoot", "local_position_cm": [-22,0,15]},
+    {"name": "PlateTag", "parent": "StandInTagsRoot", "local_position_cm": [-6,0,5.4]},
+    {"name": "RackTag", "parent": "StandInTagsRoot", "local_position_cm": [-13.9,0,4.4]},
+    {"name": "PipetteTag", "parent": "Pipette [PREVIEW STAND-IN]", "local_position_cm": [0,3.2,6]}
+  ],
+  "apply_errors": [],
+  "ui_components_attached": [
+    {"object": "StepLabelRoot", "script": "Assets/Scripts/WellLitStepLabelUI.ts", "component_id": "b9bf41a5-3c47-4898-a056-2d7579c787e6"},
+    {"object": "StatusLineRoot", "script": "Assets/Scripts/WellLitStatusLineUI.ts", "component_id": "e5867a93-e630-442a-996a-58a0ee96ed5c"},
+    {"object": "ControlsRoot", "script": "Assets/Scripts/WellLitControlsUI.ts", "component_id": "6ae4de42-6cfc-4fd5-867b-faf7e537baca", "wired": ["doneButtonHost", "newPlateButtonHost", "doneIcon", "newPlateIcon"]},
+    {"object": "StandInTagsRoot", "script": "Assets/Scripts/WellLitStandInTagsUI.ts", "component_id": "6eb1ebc5-7c3f-4ce4-9356-24cd47d9edfe", "wired": ["tagHosts"]}
+  ],
+  "created_assets": [],
+  "screenshot_paths": []
+}

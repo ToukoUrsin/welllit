@@ -1,0 +1,80 @@
+- !<AssetImportMetadata/dcfe4698-af2c-43b9-bd15-fbdf0fb83843>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 4963059d-6e93-4c5a-a973-aa869e4d58c0
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 4963059d-6e93-4c5a-a973-aa869e4d58c0
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 5e441826-f8b4-4c43-b365-6b4d1d27ea29
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/5e441826-f8b4-4c43-b365-6b4d1d27ea29>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 631d2451-9655-49b0-a8f8-28d3e853d2ee
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    baseMaterial: false
+    debugLog: false
+    dotColor: false
+    fitTargetA1: false
+    fitTargetH12: false
+    markersRoot: false
+    outlineColor: false
+    outlineRoot: false
+    rimColor: false
+    ringColor: false
+    showRims: false
+    wrongColor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - outlineRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      fitTargetA1: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      fitTargetH12: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      markersRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      baseMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      ringColor: !<Vec4> {x: 0.550000, y: 0.950000, z: 1.000000, w: 1.000000}
+      dotColor: !<Vec4> {x: 0.850000, y: 0.980000, z: 1.000000, w: 1.000000}
+      wrongColor: !<Vec4> {x: 1.000000, y: 0.320000, z: 0.300000, w: 1.000000}
+      outlineColor: !<Vec4> {x: 0.850000, y: 0.880000, z: 0.920000, w: 1.000000}
+      rimColor: !<Vec4> {x: 0.780000, y: 0.840000, z: 0.900000, w: 1.000000}
+      showRims: true
+      debugLog: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject outlineRoot
+    - // @input SceneObject fitTargetA1
+    - // @input SceneObject fitTargetH12
+    - // @input SceneObject markersRoot
+    - // @input Asset.Material baseMaterial
+    - '// @input vec4 ringColor = {0.55,0.95,1,1} {"widget":"color"}'
+    - '// @input vec4 dotColor = {0.85,0.98,1,1} {"widget":"color"}'
+    - '// @input vec4 wrongColor = {1,0.32,0.3,1} {"widget":"color"}'
+    - '// @input vec4 outlineColor = {0.85,0.88,0.92,1} {"widget":"color"}'
+    - '// @input vec4 rimColor = {0.78,0.84,0.9,1} {"widget":"color"}'
+    - // @input bool showRims = true
+    - // @input bool debugLog

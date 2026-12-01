@@ -12,3 +12,6 @@ ls-live-instance.json.tmp
 Cache/
 *.lock
 
+
+# Added by Lens Studio (LEAF plugin)
+leaf_plugin_settings.json

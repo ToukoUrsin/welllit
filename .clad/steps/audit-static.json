@@ -1,0 +1,18 @@
+{
+  "step": "audit-static",
+  "status": "ok",
+  "errors": [],
+  "deviations": [
+    "Hard Rule 3 greps: 0 Component.Text/UIKit imports in non-UI scripts; 0 hand-rolled primitives in *UI.ts (WellLitStepLabelUI.ts:54 is a single content-host offset, not a label stack); 0 carve-outs, 0 violations",
+    "No theme-private writes, no BackPlate, no Frame/close-button sites",
+    "requireAsset: 1 path (WellLitMeshKit.ts:11 ../WellLitPlateMat.mat) resolves",
+    "Knob cap: WellLitMain exposes 8 tunable @inputs and WellLitPlateView 7, but 6 each once debug toggles are excluded; at cap, not flagged",
+    "All non-reference @inputs have at least one reader; no false 'exposed' comments",
+    "MESH_PATHS in WellLitSceneContracts.ts is a reference constant with no reader; GLB wiring is scene-side (bootstrap-scripts / audit-runtime scope). Tube/WellRing/WellDot unused by declaration (MeshBuilder)",
+    "Brief conformance verified: C6=45, D6=46 'Sample 2 \u00b7 1:1200 \u00b7 46 of 94', QC1 A12=89 'QC 1 \u00b7 89 of 94', standards 1:600..1:76800, samples 1:300..1:38400, 43 tubes, G12/H12 blank, wrong label 'That's X. Next is Y.', end 'Plate loaded \u00b7 N of 94 \u00b7 W wrong wells', fit line 'Plate fitted \u00b7 94 wells \u00b7 CDC FINAL.TPL', lookback 'next: D6'",
+    "4.5 mm rule: WellLitPlateGeometry.nearestWell rounds to the nearest grid centre and rejects dist > hitRadiusCm (WellLitMain default 0.45 cm, pitch 0.9 cm)",
+    "File sizes all <= 367 lines"
+  ],
+  "retries": 0,
+  "issues": []
+}

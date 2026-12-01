@@ -1,0 +1,367 @@
+// WellLitMain.ts
+// Owns: the WellLit run — phases fitting -> fitted (fitConfirmSeconds) -> running -> complete,
+// the dispense logic (dispenseAt), per-frame plate/tube visibility (look-back pulse, rack arrow),
+// and the public LEAF test API. Attached to WellLitRoot.
+// @inputs: plateView, rackView, previewPipette, stepLabelUI, statusLineUI, controlsUI,
+//          standInTagsUI, camera + tuning knobs (see below).
+// Must NOT: build visuals (views own them), create UI text (UI modules own it), or find the tip
+// itself — the tip arrives only through the TipSource interface (WellLitTipSource.ts).
+
+import { WellLitPlateView } from "./WellLitPlateView";
+import { WellLitRackView } from "./WellLitRackView";
+import { WellLitPreviewPipette } from "./WellLitPreviewPipette";
+import { WellLitStepLabelUI } from "./WellLitStepLabelUI";
+import { WellLitStatusLineUI } from "./WellLitStatusLineUI";
+import { WellLitControlsUI } from "./WellLitControlsUI";
+import { WellLitStandInTagsUI } from "./WellLitStandInTagsUI";
+import { TipSource } from "./WellLitTipSource";
+import { WellLitState, Phase } from "./WellLitState";
+import { WellLitPlateGeometry } from "./WellLitPlateGeometry";
+import { WellLitVisibility } from "./WellLitVisibility";
+import {
+  parseWellId,
+  LABEL_OFFSET_FROM_COL12,
+  ARROW_OFFSET_FROM_COL1,
+} from "./WellLitSceneContracts";
+
+export type DispenseResult = "correct" | "wrong" | "miss" | "ignored";
+
+export interface WellLitSnapshot {
+  phase: Phase;
+  stepIndex: number;
+  nextWell: string | null;
+  doneWells: string[];
+  wrongCount: number;
+  labelText: string;
+  statusText: string;
+  tubeGlowIndex: number;
+  pulseCount: number;
+  arrowVisible: boolean;
+  plateVisible: boolean;
+  lastWrongWell: string | null;
+}
+
+@component
+export class WellLitMain extends BaseScriptComponent {
+  // ---- Authored refs (wired by bootstrap) ----
+  @input plateView!: WellLitPlateView;
+  @input rackView!: WellLitRackView;
+  @input previewPipette!: WellLitPreviewPipette;
+  @input stepLabelUI!: WellLitStepLabelUI;
+  @input statusLineUI!: WellLitStatusLineUI;
+  @input controlsUI!: WellLitControlsUI;
+  @input @allowUndefined standInTagsUI: WellLitStandInTagsUI;
+  @input @allowUndefined camera: Camera;
+
+  // ---- Tuning ----
+  @input @widget(new SliderWidget(0.2, 1.0, 0.05)) hitRadiusCm: number = 0.45;
+  @input fitConfirmSeconds: number = 2;
+  @input pulseTimes: number = 2;
+  @input wrongFlashSeconds: number = 0.6;
+  @input maxTipHeightCm: number = 6;
+  @input tubeViewMarginNdc: number = 0.0;
+  @input debugColliders: boolean = false;
+  @input debugLog: boolean = false;
+
+  private state = new WellLitState();
+  private geometry = new WellLitPlateGeometry();
+  private tipSource: TipSource | null = null;
+  private started = false;
+  private refsOk = false;
+
+  private plateVisible = true;
+  private plateVisibleOverride: boolean | null = null;
+  private arrowVisible = false;
+  private pulseCount = 0;
+  private lastDispenseResult: DispenseResult = "ignored";
+  private fitTimer: DelayedCallbackEvent;
+
+  onAwake(): void {
+    this.refsOk = this.validateRefs();
+    this.fitTimer = this.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent;
+    this.fitTimer.bind(() => this.onFitConfirmElapsed());
+    // Cross-component work waits for OnStartEvent: siblings have not awoken yet.
+    this.createEvent("OnStartEvent").bind(() => this.onStart());
+    this.createEvent("UpdateEvent").bind(() => this.onUpdate());
+  }
+
+  private validateRefs(): boolean {
+    const missing: string[] = [];
+    if (!this.plateView) missing.push("plateView");
+    if (!this.rackView) missing.push("rackView");
+    if (!this.previewPipette) missing.push("previewPipette");
+    if (!this.stepLabelUI) missing.push("stepLabelUI");
+    if (!this.statusLineUI) missing.push("statusLineUI");
+    if (!this.controlsUI) missing.push("controlsUI");
+    if (missing.length > 0) {
+      print("WellLitMain: required @input not wired: " + missing.join(", ") + ". Check bootstrap wiring.");
+      return false;
+    }
+    if (!this.camera) print("WellLitMain: camera not wired; plate/tube visibility checks fail open (always visible).");
+    return true;
+  }
+
+  private onStart(): void {
+    if (!this.refsOk) return;
+    this.tipSource = this.previewPipette;
+    this.tipSource.onRelease.add((tip: vec3) => {
+      this.lastDispenseResult = this.dispenseAt(tip);
+    });
+    this.plateView.onCornerTapped.add((id: string) => this.tapWell(id));
+    this.controlsUI.onDone.add(() => this.pressDone());
+    this.controlsUI.onNewPlate.add(() => this.newPlate());
+    if (this.standInTagsUI) this.standInTagsUI.setTagsVisible(true);
+    if (this.debugColliders) this.setColliderDebugAll(this.getSceneObject(), true);
+    this.started = true;
+    this.enterFitting();
+  }
+
+  // ======================= Public test API (LEAF) =======================
+
+  /** During fitting: 'A1' then 'H12' fits the plate. Same path as a FitTarget pinch. */
+  tapWell(id: string): void {
+    if (!this.started) return;
+    const r = this.state.tapCorner(id);
+    if (r === "a1") {
+      this.plateView.setFitTargetsActive(false, true);
+      this.log("A1 tapped");
+    } else if (r === "fitted") {
+      this.geometry.fitFromCorners(
+        this.plateView.getDefaultWellWorldPosition("A1"),
+        this.plateView.getDefaultWellWorldPosition("H12")
+      );
+      this.plateView.setFitTargetsActive(false, false);
+      this.plateView.setOutlineVisible(false);
+      this.plateView.showFitGrid(this.geometry.allWellWorldPositions());
+      this.previewPipette.setSurfaceY(this.geometry.getPlaneY());
+      this.fitTimer.reset(Math.max(0.01, this.fitConfirmSeconds));
+      this.log("plate fitted");
+    }
+    this.refresh();
+  }
+
+  /** The dispense rule. TipSource.onRelease routes here. */
+  dispenseAt(worldPos: vec3): DispenseResult {
+    if (!this.started || this.state.phase !== "running") return "ignored";
+    const id = this.geometry.nearestWell(worldPos, this.hitRadiusCm, this.maxTipHeightCm);
+    if (id === null) {
+      this.log("miss");
+      return "miss";
+    }
+    const res = this.state.submitWell(id);
+    const pos = this.geometry.wellWorldPosition(id);
+    if (res === "correct") {
+      if (pos) this.plateView.addDoneWell(pos);
+      if ((this.state.phase as Phase) === "complete") this.enterComplete();
+    } else if (res === "wrong") {
+      if (pos) this.plateView.flashWrong(pos, this.wrongFlashSeconds);
+    }
+    this.log("dispense " + id + " -> " + res);
+    this.refresh();
+    return res === "ignored" ? "ignored" : res;
+  }
+
+  /** Moves the pipette so its tip is at worldPos, then releases it (same path as a real release). */
+  releaseTipAt(worldPos: vec3): DispenseResult {
+    if (!this.started) return "ignored";
+    this.lastDispenseResult = "ignored";
+    this.previewPipette.moveTipTo(worldPos);
+    this.previewPipette.simulateRelease();
+    return this.lastDispenseResult;
+  }
+
+  /** Same path as the Done button: dispense into the lit well. */
+  pressDone(): void {
+    if (!this.started || this.state.phase !== "running") return;
+    const next = this.state.nextWell();
+    if (!next) return;
+    const pos = this.geometry.wellWorldPosition(next);
+    if (pos) this.dispenseAt(pos);
+  }
+
+  newPlate(): void {
+    if (!this.started) return;
+    this.enterFitting();
+  }
+
+  getWellWorldPosition(id: string): vec3 {
+    const p = this.geometry.isFitted() ? this.geometry.wellWorldPosition(id) : null;
+    return p ? p : this.plateView.getDefaultWellWorldPosition(id);
+  }
+
+  getTubeWorldPosition(index: number): vec3 {
+    return this.rackView.getTubeWorldPosition(index);
+  }
+
+  /** null = use the camera frustum (default). */
+  setPlateVisibleOverride(visible: boolean | null): void {
+    this.plateVisibleOverride = visible === undefined ? null : visible;
+    if (this.started) this.updateVisibility();
+  }
+
+  getState(): WellLitSnapshot {
+    return {
+      phase: this.state.phase,
+      stepIndex: this.state.stepIndex,
+      nextWell: this.state.nextWell(),
+      doneWells: this.state.doneWellList(),
+      wrongCount: this.state.wrongCount,
+      labelText: this.state.labelText(),
+      statusText: this.state.statusText(),
+      tubeGlowIndex: this.rackView ? this.rackView.getGlowIndex() : -1,
+      pulseCount: this.pulseCount,
+      arrowVisible: this.arrowVisible,
+      plateVisible: this.plateVisible,
+      lastWrongWell: this.state.lastWrongWell,
+    };
+  }
+
+  // ======================= Phases =======================
+
+  private enterFitting(): void {
+    this.state.reset();
+    this.geometry.reset();
+    this.plateView.clearDoneWells();
+    this.plateView.setNextWell(null);
+    this.plateView.showFitGrid(null);
+    this.plateView.setOutlineVisible(true);
+    this.plateView.setFitTargetsActive(true, false);
+    this.previewPipette.setSurfaceY(null);
+    this.previewPipette.resetPose();
+    this.setArrow(false);
+    this.refresh();
+  }
+
+  private onFitConfirmElapsed(): void {
+    if (this.state.phase !== "fitted") return;
+    this.state.beginRunning();
+    this.plateView.showFitGrid(null);
+    this.refresh();
+  }
+
+  private enterComplete(): void {
+    this.plateView.setNextWell(null);
+    this.setArrow(false);
+  }
+
+  /** Pushes the current state into views and UI. Idempotent. */
+  private refresh(): void {
+    const phase = this.state.phase;
+    const status = this.state.statusText();
+    this.statusLineUI.setText(status);
+    this.statusLineUI.setVisible(status.length > 0);
+
+    const label = this.state.labelText();
+    const next = this.state.nextWell();
+    if (label.length > 0) {
+      if (this.stepLabelUI.getText() !== label) this.stepLabelUI.setText(label);
+      const anchor = this.labelAnchorFor(next);
+      if (anchor) this.stepLabelUI.setAnchorWorld(anchor);
+    }
+    this.stepLabelUI.setVisible(label.length > 0 && this.plateVisible);
+
+    const running = phase === "running";
+    const nextPos = running && next ? this.geometry.wellWorldPosition(next) : null;
+    this.plateView.setNextWell(nextPos);
+    const t = running ? this.state.currentTransfer() : null;
+    this.rackView.setGlow(t ? t.tubeIndex : -1);
+
+    if (phase === "complete") {
+      this.controlsUI.hideDone();
+      this.controlsUI.showNewPlate();
+    } else {
+      this.controlsUI.hideNewPlate();
+      this.controlsUI.showDone();
+      this.controlsUI.setDoneEnabled(running);
+    }
+    if (!running) this.setArrow(false);
+  }
+
+  private labelAnchorFor(well: string | null): vec3 | null {
+    if (!well) return null;
+    const p = parseWellId(well);
+    if (!p) return null;
+    const col12 = this.geometry.wellWorldPositionRC(p.row, 12);
+    if (!col12) return null;
+    return col12.add(new vec3(LABEL_OFFSET_FROM_COL12.x, LABEL_OFFSET_FROM_COL12.y, LABEL_OFFSET_FROM_COL12.z));
+  }
+
+  // ======================= Per-frame visibility =======================
+
+  private onUpdate(): void {
+    if (!this.started) return;
+    this.updateVisibility();
+  }
+
+  private updateVisibility(): void {
+    let visible: boolean;
+    if (this.plateVisibleOverride !== null) {
+      visible = this.plateVisibleOverride;
+    } else {
+      visible = WellLitVisibility.isAnyPointInView(this.camera, this.plateView.getPlateCornersWorld(), 0);
+    }
+    if (visible !== this.plateVisible) {
+      this.plateVisible = visible;
+      this.plateView.setOverlaysVisible(visible);
+      const lookBack = visible && this.state.phase === "running";
+      // Look-back: repeat "next: D6" in the label...
+      if (lookBack) this.state.markLookBack();
+      this.refresh();
+      // ...then pulse (after refresh, because setNextWell cancels any running pulse).
+      if (lookBack) {
+        this.plateView.pulseNext(this.pulseTimes);
+        this.pulseCount += this.pulseTimes;
+        this.log("plate back in view, pulse x" + this.pulseTimes);
+      }
+    }
+    this.updateArrow();
+  }
+
+  private updateArrow(): void {
+    if (this.state.phase !== "running" || !this.plateVisible) {
+      this.setArrow(false);
+      return;
+    }
+    const t = this.state.currentTransfer();
+    if (!t) {
+      this.setArrow(false);
+      return;
+    }
+    const tubePos = this.rackView.getTubeWorldPosition(t.tubeIndex);
+    const tubeInView = WellLitVisibility.isPointInFrustum(this.camera, tubePos, this.tubeViewMarginNdc);
+    this.setArrow(!tubeInView);
+  }
+
+  private setArrow(visible: boolean): void {
+    if (!this.rackView) return;
+    if (visible) {
+      const next = this.state.nextWell();
+      const p = next ? parseWellId(next) : null;
+      const col1 = p ? this.geometry.wellWorldPositionRC(p.row, 1) : null;
+      if (!col1) {
+        visible = false;
+      } else {
+        const pos = col1.add(new vec3(ARROW_OFFSET_FROM_COL1.x, ARROW_OFFSET_FROM_COL1.y, ARROW_OFFSET_FROM_COL1.z));
+        this.rackView.setArrow(true, pos);
+      }
+    }
+    if (!visible && (this.arrowVisible || this.rackView.isArrowVisible())) this.rackView.setArrow(false);
+    this.arrowVisible = visible;
+  }
+
+  // ======================= Debug =======================
+
+  private log(msg: string): void {
+    if (this.debugLog) print("WellLitMain: " + msg);
+  }
+
+  private setColliderDebugAll(obj: SceneObject, enable: boolean): void {
+    const c = obj.getComponent("Physics.ColliderComponent") as ColliderComponent;
+    if (c) c.debugDrawEnabled = enable;
+    const b = obj.getComponent("Physics.BodyComponent") as ColliderComponent;
+    if (b) b.debugDrawEnabled = enable;
+    for (let i = 0; i < obj.getChildrenCount(); i++) {
+      this.setColliderDebugAll(obj.getChild(i), enable);
+    }
+  }
+}

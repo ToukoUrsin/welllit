@@ -1,0 +1,259 @@
+{
+ "step": "mesh",
+ "status": "ok",
+ "errors": [],
+ "deviations": [
+  "Signed out + no Blender: all 8 meshes kept as proxy-step primitive GLBs (backend: primitive); no SPECS/FAST3D submission, no overwrite of placeholders",
+  "backend_hint meshbuilder for all 8 meshes is not producible as a GLB in this step; scripts step should author MeshBuilder geometry (96-well plate 8x12 @ 0.9 cm pitch on 12.8x8.5 cm, rack holes @ 1 cm pitch, tube, pipette, ring/dot/arrow tiles) if the detail is required",
+  "No verify fan-out: primitives are deterministic and symmetric, verification was numeric (analyze_glb --aabb) inline; GLBs unstamped (no lsCanonical) and forward_axis n/a",
+  "WellRing/WellDot are centred on Y (min-Y -0.025 cm), not grounded; place at surface_y+0.025 or accept 0.25 mm sink; RackArrow is a zero-thickness plane"
+ ],
+ "retries": 0,
+ "meshes": [
+  {
+   "name": "Bench",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Bench.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy box GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "box",
+   "aabb_cm": [
+    60,
+    2,
+    40
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    1,
+    0
+   ],
+   "aabb_min_cm": [
+    -30,
+    0,
+    -20
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": true,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  },
+  {
+   "name": "Plate",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Plate.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy box GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "box",
+   "aabb_cm": [
+    12.8,
+    1.4,
+    8.5
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    0.7,
+    0
+   ],
+   "aabb_min_cm": [
+    -6.4,
+    0,
+    -4.25
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": true,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  },
+  {
+   "name": "TubeRack",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/TubeRack.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy box GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "box",
+   "aabb_cm": [
+    9,
+    2.5,
+    7
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    1.25,
+    0
+   ],
+   "aabb_min_cm": [
+    -4.5,
+    0,
+    -3.5
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": true,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  },
+  {
+   "name": "Tube",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Tube.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy cylinder GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "cylinder",
+   "aabb_cm": [
+    0.8,
+    4,
+    0.8
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    2,
+    0
+   ],
+   "aabb_min_cm": [
+    -0.4,
+    0,
+    -0.4
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": true,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  },
+  {
+   "name": "Pipette",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/Pipette.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy box GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "box",
+   "aabb_cm": [
+    3,
+    3,
+    25
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    1.5,
+    0
+   ],
+   "aabb_min_cm": [
+    -1.5,
+    0,
+    -12.5
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": true,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  },
+  {
+   "name": "WellRing",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/WellRing.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy cylinder GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "cylinder",
+   "aabb_cm": [
+    0.9,
+    0.05,
+    0.9
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    0,
+    0
+   ],
+   "aabb_min_cm": [
+    -0.45,
+    -0.025,
+    -0.45
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": false,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  },
+  {
+   "name": "WellDot",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/WellDot.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy cylinder GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "cylinder",
+   "aabb_cm": [
+    0.45,
+    0.05,
+    0.45
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    0,
+    0
+   ],
+   "aabb_min_cm": [
+    -0.225,
+    -0.025,
+    -0.225
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": false,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  },
+  {
+   "name": "RackArrow",
+   "path": "C:/hk/lens/Assets/GeneratedMeshes/RackArrow.glb",
+   "status": "ok",
+   "backend": "primitive",
+   "backend_reason": "signed_out (is_authorized=false; SPECS/FAST3D dropped, Blender not installed so no voxel) — proxy plane GLB kept at exact target_size_cm; plan backend_hint=meshbuilder: detailed parametric geometry is a runtime MeshBuilder script concern owned by the scripts step, not a GLB this step can write",
+   "primitive": "plane",
+   "aabb_cm": [
+    1.5,
+    0,
+    1
+   ],
+   "aabb_center_offset_cm": [
+    0,
+    0,
+    0
+   ],
+   "aabb_min_cm": [
+    -0.75,
+    0,
+    -0.5
+   ],
+   "forward_axis": "n/a",
+   "upright": true,
+   "completeness": "unverified",
+   "grounded": true,
+   "animation_available": false,
+   "normalized": false,
+   "size_warning": false
+  }
+ ],
+ "rebind": {
+  "performed": false,
+  "reason": "no GLB was overwritten — proxy placeholders remain the final assets, so imported mesh assets and any skeleton-placed instances stay valid",
+  "rebound": []
+ }
+}

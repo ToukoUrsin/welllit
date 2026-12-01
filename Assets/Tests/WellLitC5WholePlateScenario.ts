@@ -1,0 +1,74 @@
+// C5 Whole plate: 94 pipette releases at the lit well (WellLitMain.releaseTipAt) with exactly one
+// wrong release mid-run, fill-order spot checks, completion line, and controls swap.
+import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
+import {expect} from "Leaf.lspkg/Utils/common/Expect"
+import {getMain, snap, fmt, log, fitViaApi, aboveWell, sleep, nextFrame, findSceneObjectByName, SEP} from "./WellLitTestKit"
+
+@component
+export class WellLitC5WholePlateScenario extends Scenario {
+  async run(): Promise<void> {
+    await sleep(1500)
+    const main = getMain()
+    await fitViaApi(main)
+    const s0 = snap(main)
+    expect(s0.stepIndex).toBe(0)
+    expect(s0.wrongCount).toBe(0)
+
+    let dispenses = 0
+    let wrongs = 0
+    while (main.getState().phase === "running") {
+      const s = snap(main)
+      // Fill-order spot checks (by number of correct dispenses so far).
+      if (dispenses === 44) {
+        log("C5 after 44: " + fmt(s))
+        expect(s.nextWell).toBe("C6")
+        expect(s.labelText).toBe("Sample 2" + SEP + "1:1200" + SEP + "45 of 94")
+      }
+      if (dispenses === 45) {
+        expect(s.nextWell).toBe("D6")
+        expect(s.labelText).toBe("Sample 2" + SEP + "1:1200" + SEP + "46 of 94")
+      }
+      if (dispenses === 88) {
+        log("C5 after 88: " + fmt(s))
+        expect(s.nextWell).toBe("A12")
+        expect(s.labelText).toBe("QC 1" + SEP + "89 of 94")
+      }
+      if (dispenses === 50 && wrongs === 0) {
+        const rw = main.releaseTipAt(aboveWell(main, "H12"))
+        await nextFrame()
+        log("C5 mid-run wrong release at H12 -> " + rw)
+        expect(rw).toBe("wrong")
+        wrongs++
+        continue
+      }
+      const r = main.releaseTipAt(aboveWell(main, s.nextWell as string))
+      if (r !== "correct") throw new Error(`dispense #${dispenses + 1} at ${s.nextWell} returned ${r}: ${fmt(main.getState())}`)
+      dispenses++
+      await nextFrame()
+      if (dispenses > 200) throw new Error("runaway loop")
+    }
+    await sleep(300)
+
+    const sEnd = snap(main)
+    const doneHost = findSceneObjectByName("DoneButtonHost")
+    const newHost = findSceneObjectByName("NewPlateButtonHost")
+    log(`C5 end dispenses=${dispenses} wrongs=${wrongs} ${fmt(sEnd)} statusUI="${main.statusLineUI.getText()}" dots=${main.plateView.getDoneDotCount()} done.enabled=${doneHost.enabled} newPlate.enabled=${newHost.enabled}`)
+    expect(dispenses).toBe(94)
+    expect(sEnd.phase).toBe("complete")
+    expect(sEnd.doneWells.length).toBe(94)
+    expect(sEnd.doneWells.indexOf("G12")).toBe(-1)
+    expect(sEnd.doneWells.indexOf("H12")).toBe(-1)
+    expect(main.plateView.getDoneDotCount()).toBe(94)
+    expect(sEnd.wrongCount).toBe(1)
+    expect(sEnd.statusText).toBe("Plate loaded" + SEP + "94 of 94" + SEP + "1 wrong wells")
+    expect(main.statusLineUI.getText()).toBe("Plate loaded" + SEP + "94 of 94" + SEP + "1 wrong wells")
+    expect(sEnd.nextWell).toBeNull()
+    expect(newHost.enabled).toBe(true)
+    expect(doneHost.enabled).toBe(false)
+
+    // Every one of the 94 dot-filled wells is unique and on the plate (A1..H12 minus G12/H12).
+    const uniq: {[k: string]: boolean} = {}
+    for (const w of sEnd.doneWells) uniq[w] = true
+    expect(Object.keys(uniq).length).toBe(94)
+  }
+}
