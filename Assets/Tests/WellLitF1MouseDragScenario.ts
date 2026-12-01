@@ -49,7 +49,9 @@ export class WellLitF1MouseDragScenario extends Scenario {
       let worst = ""
       for (let k = 1; k <= steps; k++) {
         const f = k / steps
-        setCursorAt(new vec3(grip.x + d.x * f, grip.y, grip.z + d.z * f))
+        // Plane drag (fix): the tip goes under the pointer, so steer the cursor straight to the tip target.
+        // Indirect manipulation (repro): same cursor path.
+        setCursorAt(grip.add(tipTarget.sub(grip).uniformScale(f)))
         await frames(FRAMES_PER_STEP)
         const r = pipTr.getWorldPosition()
         const t = main.previewPipette.getTipWorldPosition()
