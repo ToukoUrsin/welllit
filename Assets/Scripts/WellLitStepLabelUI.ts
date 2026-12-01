@@ -52,6 +52,9 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
   private content: ElementContent | null = null
   private contentHost: SceneObject | null = null
   private fitPivot: SceneObject | null = null
+  private pulseLeft = 0
+  private static readonly PULSE_SECONDS = 0.35
+  private static readonly PULSE_GAIN = 0.15
   private layoutWidth: number = 15
   private currentText: string = ""
   private textInitializedFromInput: boolean = false
@@ -116,9 +119,20 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
       w = 0
     }
     if (!(w > 0.01)) return
-    const f = Math.min(1, maxW / w)
+    let f = Math.min(1, maxW / w)
+    // One-shot pulse (look-back): grows from the left edge so it never reaches over the plate.
+    if (this.pulseLeft > 0) {
+      this.pulseLeft = Math.max(0, this.pulseLeft - getDeltaTime())
+      const k = 1 - this.pulseLeft / WellLitStepLabelUI.PULSE_SECONDS
+      f *= 1 + WellLitStepLabelUI.PULSE_GAIN * Math.sin(Math.PI * k)
+    }
     const tr = this.fitPivot.getTransform()
     if (Math.abs(tr.getLocalScale().x - f) > 0.001) tr.setLocalScale(new vec3(f, f, f))
+  }
+
+  /** Pulse the label once (scale 1 -> 1.15 -> 1 over 0.35 s). */
+  public pulse(): void {
+    this.pulseLeft = WellLitStepLabelUI.PULSE_SECONDS
   }
 
   /** Current fit scale (1 = full size). Text height is roughly textSize/100 cm times this. */

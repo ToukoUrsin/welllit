@@ -97,10 +97,10 @@ export function transferForWell(id: string): Transfer | null {
   return t ? t : null;
 }
 
-/** "Standard · 1:600 · 1 of 94"; QC omits dilution: "QC 1 · 89 of 94". */
+/** "<well> · <group> · <dilution> · <n> of 94", e.g. "A1 · Standard · 1:600 · 1 of 94"; QC omits the dilution. */
 export function formatStepLabel(t: Transfer): string {
   const sep = " \u00B7 ";
-  const parts: string[] = [t.group];
+  const parts: string[] = [t.wellId, t.group];
   if (t.dilution !== null) parts.push(t.dilution);
   parts.push(t.index + " of " + TOTAL_TRANSFERS);
   return parts.join(sep);

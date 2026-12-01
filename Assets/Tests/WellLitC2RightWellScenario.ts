@@ -30,8 +30,8 @@ export class WellLitC2RightWellScenario extends Scenario {
     expect(s1.stepIndex).toBe(s0.stepIndex + 1)
     expect(s1.nextWell).toBe("A2")
     expect(s1.tubeGlowIndex).toBe(0)
-    expect(s1.labelText).toBe("Standard · 1:600 · 2 of 94")
-    expect(main.stepLabelUI.getText()).toBe("Standard · 1:600 · 2 of 94")
+    expect(s1.labelText).toBe("A2 · Standard · 1:600 · 2 of 94")
+    expect(main.stepLabelUI.getText()).toBe("A2 · Standard · 1:600 · 2 of 94")
 
     // --- 2. Pinch the real Done button with the IK hand.
     const ik = createIKInteractor()
@@ -44,7 +44,7 @@ export class WellLitC2RightWellScenario extends Scenario {
     expect(main.plateView.getDoneDotCount()).toBe(dots0 + 2)
     expect(s2.nextWell).toBe("A3")
     expect(s2.tubeGlowIndex).toBe(0)
-    expect(s2.labelText).toBe("Standard · 1:600 · 3 of 94")
+    expect(s2.labelText).toBe("A3 · Standard · 1:600 · 3 of 94")
     expect(s2.wrongCount).toBe(s0.wrongCount)
 
     // --- 3. 0.4 cm off-centre of the lit well (A3) still counts -> next is B1 (1:1200, tube 1).
@@ -57,7 +57,7 @@ export class WellLitC2RightWellScenario extends Scenario {
     expect(s3.doneWells.indexOf("A3") >= 0).toBe(true)
     expect(s3.nextWell).toBe("B1")
     expect(s3.tubeGlowIndex).toBe(1)
-    expect(s3.labelText).toBe("Standard · 1:1200 · 4 of 94")
+    expect(s3.labelText).toBe("B1 · Standard · 1:1200 · 4 of 94")
 
     // --- 4a. 0.6 cm off B1 diagonally: outside the 0.45 cm radius of every well -> not counted.
     const diag = colAxis(main).add(rowAxis(main)).normalize()

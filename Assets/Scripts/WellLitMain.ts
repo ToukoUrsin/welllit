@@ -22,6 +22,7 @@ import {
   parseWellId,
   LABEL_OFFSET_FROM_COL12,
   ARROW_OFFSET_FROM_COL1,
+  TOTAL_TRANSFERS,
 } from "./WellLitSceneContracts";
 
 export type DispenseResult = "correct" | "wrong" | "miss" | "ignored";
@@ -36,6 +37,8 @@ export interface WellLitSnapshot {
   statusText: string;
   tubeGlowIndex: number;
   pulseCount: number;
+  /** Label pulses on look-back (one per return to view). */
+  labelPulseCount: number;
   arrowVisible: boolean;
   plateVisible: boolean;
   lastWrongWell: string | null;
@@ -76,6 +79,7 @@ export class WellLitMain extends BaseScriptComponent {
   private plateVisibleOverride: boolean | null = null;
   private arrowVisible = false;
   private pulseCount = 0;
+  private labelPulseCount = 0;
   private tipHeld = false;
   private aimWell: string | null = null;
   private lastDispenseResult: DispenseResult = "ignored";
@@ -189,6 +193,17 @@ export class WellLitMain extends BaseScriptComponent {
     if (pos) this.dispenseAt(pos);
   }
 
+  /** Test hook (LEAF e1-hit-rule-sweep): make transfer `index` (0-based, fill order) the lit one.
+   *  Works once the plate is fitted (running, or complete after the last well -> back to running). */
+  jumpToStepForTest(index: number): void {
+    if (!this.started || (this.state.phase !== "running" && this.state.phase !== "complete")) return;
+    this.state.phase = "running";
+    this.state.stepIndex = Math.max(0, Math.min(TOTAL_TRANSFERS - 1, Math.floor(index)));
+    this.state.labelMode = "step";
+    this.state.lastWrongWell = null;
+    this.refresh();
+  }
+
   newPlate(): void {
     if (!this.started) return;
     this.enterFitting();
@@ -220,6 +235,7 @@ export class WellLitMain extends BaseScriptComponent {
       statusText: this.state.statusText(),
       tubeGlowIndex: this.rackView ? this.rackView.getGlowIndex() : -1,
       pulseCount: this.pulseCount,
+      labelPulseCount: this.labelPulseCount,
       arrowVisible: this.arrowVisible,
       plateVisible: this.plateVisible,
       lastWrongWell: this.state.lastWrongWell,
@@ -254,6 +270,8 @@ export class WellLitMain extends BaseScriptComponent {
   private enterComplete(): void {
     this.plateView.setNextWell(null);
     this.setArrow(false);
+    // Plate loaded: the pipette goes back to its resting spot so it does not stand over the end line.
+    this.previewPipette.resetPose();
   }
 
   /** Pushes the current state into views and UI. Idempotent. */
@@ -347,13 +365,15 @@ export class WellLitMain extends BaseScriptComponent {
       this.plateVisible = visible;
       this.plateView.setOverlaysVisible(visible);
       const lookBack = visible && this.state.phase === "running";
-      // Look-back: repeat "next: D6" in the label...
+      // Look-back: keep the full step label (well, contents, dilution, count)...
       if (lookBack) this.state.markLookBack();
       this.refresh();
       // ...then pulse (after refresh, because setNextWell cancels any running pulse).
       if (lookBack) {
         this.plateView.pulseNext(this.pulseTimes);
         this.pulseCount += this.pulseTimes;
+        this.stepLabelUI.pulse();
+        this.labelPulseCount++;
         this.log("plate back in view, pulse x" + this.pulseTimes);
       }
     }

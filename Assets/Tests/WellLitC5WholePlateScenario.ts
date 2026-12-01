@@ -22,16 +22,16 @@ export class WellLitC5WholePlateScenario extends Scenario {
       if (dispenses === 44) {
         log("C5 after 44: " + fmt(s))
         expect(s.nextWell).toBe("C6")
-        expect(s.labelText).toBe("Sample 2" + SEP + "1:1200" + SEP + "45 of 94")
+        expect(s.labelText).toBe("C6" + SEP + "Sample 2" + SEP + "1:1200" + SEP + "45 of 94")
       }
       if (dispenses === 45) {
         expect(s.nextWell).toBe("D6")
-        expect(s.labelText).toBe("Sample 2" + SEP + "1:1200" + SEP + "46 of 94")
+        expect(s.labelText).toBe("D6" + SEP + "Sample 2" + SEP + "1:1200" + SEP + "46 of 94")
       }
       if (dispenses === 88) {
         log("C5 after 88: " + fmt(s))
         expect(s.nextWell).toBe("A12")
-        expect(s.labelText).toBe("QC 1" + SEP + "89 of 94")
+        expect(s.labelText).toBe("A12" + SEP + "QC 1" + SEP + "89 of 94")
       }
       if (dispenses === 50 && wrongs === 0) {
         const rw = main.releaseTipAt(aboveWell(main, "H12"))

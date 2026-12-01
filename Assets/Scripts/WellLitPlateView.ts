@@ -363,6 +363,11 @@ export class WellLitPlateView extends BaseScriptComponent {
     this.wrongRing.enabled = true;
   }
 
+  /** True while the wrong-well flash is running (the ring itself blinks on/off inside that window). */
+  isWrongFlashing(): boolean {
+    return this.flashLeft > 0;
+  }
+
   pulseNext(times: number): void {
     if (times <= 0) return;
     this.pulseTime = 0;

@@ -14,6 +14,11 @@ import { COLORS, TIP_LOCAL, PIPETTE_SIZE_CM } from "./WellLitSceneContracts";
 /** Local z of the plunger end of the silhouette axis, and its height. */
 const AXIS_END_Z = 12.4;
 const AXIS_END_Y = 2.2;
+/** Grab handle height above the pipette root (bench top): mid-body. Collider spans y 0..2*GRIP_LOCAL_Y. */
+const GRIP_LOCAL_Y = 1.6;
+/** Parked (after a release) the pipette stands up about its tip, like a real pipette at a well, so its
+ *  body does not lie across the plate toward the user and cover the Done button. */
+const PARK_TILT_DEG = 80;
 
 @component
 export class WellLitPreviewPipette extends BaseScriptComponent implements TipSource {
@@ -56,6 +61,8 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
   private initialLocalPos: vec3 = vec3.zero();
   private initialLocalRot: quat = quat.quatIdentity();
   private started = false;
+  /** Set by resetPose(); a release that triggered a reset (plate complete) must not park upright after it. */
+  private resetDuringRelease = false;
 
   onAwake(): void {
     const so = this.getSceneObject();
@@ -78,14 +85,25 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
       }
     }
 
-    // Collider on this object (ColliderComponent has no offset; tall Y covers the raised body).
-    const collider = so.createComponent("Physics.ColliderComponent") as ColliderComponent;
+    // Grab handle. The pipette root sits at bench level (y = 0 local = bench top), so an Interactable on
+    // the root puts its origin -- the point a hand-tracking pinch (and LEAF's IK hand) aims for -- at the
+    // bottom of the body, level with the bench, where IK registered hover but never started a pinch.
+    // The handle is a child at mid-body height; it carries the collider (covering the whole pipette),
+    // the Interactable and the manipulation, which moves the pipette root 1:1.
+    const grip = global.scene.createSceneObject("PipetteGrip");
+    grip.setParent(so);
+    grip.getTransform().setLocalPosition(new vec3(0, GRIP_LOCAL_Y, 0));
+    const collider = grip.createComponent("Physics.ColliderComponent") as ColliderComponent;
     const shape = Shape.createBoxShape();
-    shape.size = new vec3(PIPETTE_SIZE_CM.x, PIPETTE_SIZE_CM.y * 2, PIPETTE_SIZE_CM.z);
+    shape.size = new vec3(PIPETTE_SIZE_CM.x, GRIP_LOCAL_Y * 2, PIPETTE_SIZE_CM.z);
     collider.shape = shape;
 
-    this.interactable = so.createComponent(Interactable.getTypeName()) as Interactable;
-    this.manip = so.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation;
+    this.interactable = grip.createComponent(Interactable.getTypeName()) as Interactable;
+    this.manip = grip.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation;
+    this.manip.setManipulateRoot(tr);
+    // 1:1 near-field response: no one-euro position smoothing, so the tip is exactly where the hand put
+    // it at release (a smoothed root lags the hand and a release lands short by the remaining lag).
+    this.manip.useFilter = false;
 
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
@@ -118,7 +136,9 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
       this.clampTip();
       const tip = this.getTipWorldPosition();
       this.log("release at " + tip.toString());
+      this.resetDuringRelease = false;
       this.releaseEvent.invoke(tip);
+      if (!this.resetDuringRelease) this.parkUpright();
     });
   }
 
@@ -155,9 +175,32 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
     const tip = this.getTipWorldPosition();
     if (this.enabledFlag) {
       this.held = false;
+      this.resetDuringRelease = false;
       this.releaseEvent.invoke(tip);
+      if (!this.resetDuringRelease) this.parkUpright();
     }
     return tip;
+  }
+
+  /** Stand the pipette up about its tip (tip stays exactly where it was let go). Idempotent. */
+  parkUpright(): void {
+    const tip = this.getTipWorldPosition();
+    const tr = this.getSceneObject().getTransform();
+    const parent = this.getSceneObject().getParent();
+    const parentRot = parent ? parent.getTransform().getWorldRotation() : quat.quatIdentity();
+    const rest = parentRot.multiply(this.initialLocalRot);
+    tr.setWorldRotation(rest.multiply(quat.angleAxis(-PARK_TILT_DEG * MathUtils.DegToRad, vec3.right())));
+    this.moveTipTo(tip);
+    this.setTagVisible(false);
+  }
+
+  /** The pipette's own "preview stand-in" tag is only meaningful at the resting spot on the bench. */
+  private setTagVisible(on: boolean): void {
+    const so = this.getSceneObject();
+    for (let i = 0; i < so.getChildrenCount(); i++) {
+      const c = so.getChild(i);
+      if (c.name === "PipetteTag") c.enabled = on;
+    }
   }
 
   isHeld(): boolean {
@@ -169,6 +212,8 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
     tr.setLocalPosition(this.initialLocalPos);
     tr.setLocalRotation(this.initialLocalRot);
     this.held = false;
+    this.resetDuringRelease = true;
+    this.setTagVisible(true);
   }
 
   // ---------------- internals ----------------

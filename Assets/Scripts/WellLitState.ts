@@ -10,7 +10,7 @@ import { Transfer, TRANSFERS, formatStepLabel } from "./WellLitPlateLayout";
 export type Phase = "fitting" | "fitted" | "running" | "complete";
 export type SubmitResult = "correct" | "wrong" | "ignored";
 export type CornerResult = "a1" | "fitted" | "ignored";
-export type LabelMode = "step" | "wrong" | "lookback";
+export type LabelMode = "step" | "wrong";
 
 const SEP = " · ";
 
@@ -93,11 +93,12 @@ export class WellLitState {
     return "wrong";
   }
 
+  /** Plate back in view: show the full step label (well, contents, dilution, count), never a bare "next:". */
   markLookBack(): void {
     if (this.phase !== "running") {
       return;
     }
-    this.labelMode = "lookback";
+    this.labelMode = "step";
   }
 
   labelText(): string {
@@ -112,8 +113,6 @@ export class WellLitState {
     switch (this.labelMode) {
       case "wrong":
         return `That's ${this.lastWrongWell}. Next is ${next}.`;
-      case "lookback":
-        return `next: ${next}`;
       case "step":
       default:
         return formatStepLabel(t);
