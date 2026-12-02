@@ -75,6 +75,6 @@
     - '// @input vec4 idleCapColor = {0.6,0.66,0.74,1} {"widget":"color"}'
     - '// @input vec4 glowHaloColor = {0.62,0.93,1,1} {"widget":"color"}'
     - '// @input vec4 rackColor = {0.8,0.83,0.87,1} {"widget":"color"}'
-    - '// @input vec4 arrowColor = {1,0.78,0.35,1} {"widget":"color"}'
+    - '// @input vec4 arrowColor = {0.62,0.93,1,1} {"widget":"color"}'
     - // @input bool showHoles = true
     - // @input bool debugLog

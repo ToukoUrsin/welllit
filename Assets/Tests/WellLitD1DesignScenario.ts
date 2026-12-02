@@ -3,8 +3,10 @@
 //    outlined; nothing shows when the tip is between wells or off the plate; it clears on release.
 //  - label size: step label and wrong-well message both render at >= 0.8 cm text after fitting the gap.
 //  - tube glow: the glowing tube has the cyan glow colour and its halo sits on that tube.
+//  - drawn after the fit: only the lit ring on the plate, plus the rack arrow only while the glowing tube is out of view.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
+import {WellLitVisibility} from "../Scripts/WellLitVisibility"
 import {getMain, snap, fmt, log, fitViaApi, aboveWell, colAxis, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
 
 // Font units -> cm cap height, measured in the preview: at size 90 and fit scale 1 the "N" of the
@@ -32,6 +34,14 @@ export class WellLitD1DesignScenario extends Scenario {
     expect(drawn0[0]).toBe("NextWellRing")
     expect(wellsParent).toBe("Plate [PREVIEW STAND-IN]")
     expect(fitGrid === null || fitGrid === undefined || !fitGrid.enabled).toBe(true)
+    // The one other thing the Lens may draw after the fit is the rack arrow, and only while the glowing tube is out
+    // of the camera's view (c6-rack-arrow checks it appearing and hiding; here: drawn <=> tube out of view).
+    const arrowSo = findSceneObjectByName("RackArrow")
+    const arrowDrawn = arrowSo ? arrowSo.isEnabledInHierarchy : false
+    const tubeInView = WellLitVisibility.isPointInFrustum(main.camera, main.getTubeWorldPosition(snap(main).tubeGlowIndex), 0)
+    log(`D1 rack arrow after fit: drawn=${arrowDrawn} tubeInView=${tubeInView} (allowed only when the tube is out of view)`)
+    expect(arrowDrawn).toBe(!tubeInView)
+    expect(snap(main).arrowVisible).toBe(arrowDrawn)
 
     // ---- Aim outline ----
     main.holdTipAt(aboveWell(main, "A1"))

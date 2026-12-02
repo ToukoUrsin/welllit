@@ -73,8 +73,10 @@ export const TIP_LOCAL = { x: 0, y: 0.4, z: -12.5 };
 // y: flat on the bench (bench top -40): the 18 deg tilted 3-line block clears the bench top by ~0.5 cm.
 // Fits a 10.3 cm lane (WellLitStepLabelUI.maxWidthCm); the pipette rests upright in a stand behind it.
 export const LABEL_OFFSET_FROM_COL12 = { x: 1.75, y: -0.3, z: 0 };
-/** Rack arrow relative to the lit row's column-1 well centre. */
-export const ARROW_OFFSET_FROM_COL1 = { x: -2.95, y: 0.05, z: 0 };
+/** Rack arrow (centre) relative to the lit row's column-1 well centre. */
+// x: col 1 centre -4.95 - 1.45 = plate left edge -6.4; the 1.5 cm arrow's centre sits 1.0 cm past it, so its
+//    tail is about 0.25 cm off the plate edge. y: flat on the bench (plate top -38.6 -> bench top -40, + 0.04).
+export const ARROW_OFFSET_FROM_COL1 = { x: -2.45, y: -1.36, z: 0 };
 /** Lift for flat overlays (rings/dots) above a well centre on the plate top. */
 export const OVERLAY_LIFT_CM = 0.08; // above the stand-in wells (+0.03..0.04) so overlays never z-fight with them
 
@@ -91,7 +93,7 @@ export const COLORS: { [key: string]: RGBA } = {
   fitTargetHover: [0.9, 1.0, 1.0, 1.0],
   glow: [1.0, 0.72, 0.28, 1.0],
   tubeIdle: [0.78, 0.86, 0.94, 1.0],
-  arrow: [1.0, 0.78, 0.35, 1.0],
+  arrow: [0.62, 0.93, 1.0, 1.0], // light cyan, same family as the glowing tube halo
   pipetteBody: [0.93, 0.94, 0.96, 1.0],
   pipetteGrey: [0.72, 0.76, 0.82, 1.0],
   pipetteTip: [0.82, 0.93, 1.0, 1.0],

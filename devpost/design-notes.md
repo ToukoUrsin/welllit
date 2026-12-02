@@ -75,6 +75,7 @@ counter disagreed with the dots. Changes:
 - Small fixes: the label sits about 0.5 cm above the bench and the stand-in tags 0.45 cm above it, so
   their lower lines no longer sink into the bench top. The stand-in wells and the Lens overlays were
   lifted slightly off the plate top so they don't flicker (z-fight) at the new viewing distance.
+- Arrow to the rack (brief item, added last): a small light-cyan arrow (1.5 cm) lies flat on the bench just past the plate's left edge, on the lit row, pointing at the rack. It shows only while the glowing tube is outside the camera's view, using the same frustum test as the plate, and hides as soon as the tube is back in view. In the start view the tube is near the display's left edge, so a turn of about 3 degrees to the right brings the arrow up.
 
 **What the preview cannot tell us (feel unproven)**
 - Whether an 18-degree label about 1 cm tall reads comfortably on the real SPECS display at arm's length,

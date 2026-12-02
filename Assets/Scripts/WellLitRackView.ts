@@ -22,7 +22,7 @@ const HOLE_OUTER = 0.36;
 const HOLE_Y = 2.51;
 const ARROW_LIFT = 0.02;
 const FALLBACK_TUBES_LOCAL = new vec3(0, 0.5, 0);
-const FALLBACK_ARROW_WORLD = new vec3(-7.9, -38.55, -48.15);
+const FALLBACK_ARROW_WORLD = new vec3(-7.4, -39.96, -48.15);
 
 @component
 export class WellLitRackView extends BaseScriptComponent {
@@ -35,7 +35,7 @@ export class WellLitRackView extends BaseScriptComponent {
   @input @widget(new ColorWidget()) idleCapColor: vec4 = new vec4(0.6, 0.66, 0.74, 1.0);
   @input @widget(new ColorWidget()) glowHaloColor: vec4 = new vec4(0.62, 0.93, 1.0, 1.0);
   @input @widget(new ColorWidget()) rackColor: vec4 = new vec4(0.8, 0.83, 0.87, 1.0);
-  @input @widget(new ColorWidget()) arrowColor: vec4 = new vec4(1.0, 0.78, 0.35, 1.0);
+  @input @widget(new ColorWidget()) arrowColor: vec4 = new vec4(0.62, 0.93, 1.0, 1.0);
   @input showHoles: boolean = true;
   @input debugLog: boolean = false;
 
