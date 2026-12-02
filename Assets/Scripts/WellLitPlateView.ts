@@ -22,6 +22,8 @@ import {
 const DOT_POOL = 94;
 const PULSE_SECONDS = 0.35;
 const BLINK_SECONDS = 0.15;
+/** Aim outline sits this far above the lit-ring surface (anti z-fight only; well inside 0.05 cm). */
+const AIM_ABOVE_RING_CM = 0.02;
 
 @component
 export class WellLitPlateView extends BaseScriptComponent {
@@ -294,7 +296,9 @@ export class WellLitPlateView extends BaseScriptComponent {
       this.aimRing.enabled = false;
       return;
     }
-    this.aimRing.getTransform().setWorldPosition(new vec3(pos.x, pos.y + OVERLAY_LIFT_CM * 3, pos.z));
+    // Same surface as the lit ring (lifted = well centre + OVERLAY_LIFT_CM); +0.02 cm only so it does not z-fight
+    // with the lit ring when it outlines the lit well. Drawn higher, it slid toward the row behind on screen at eye height.
+    this.aimRing.getTransform().setWorldPosition(this.lifted(pos).add(new vec3(0, AIM_ABOVE_RING_CM, 0)));
     this.aimRing.enabled = true;
   }
 
@@ -322,8 +326,8 @@ export class WellLitPlateView extends BaseScriptComponent {
   }
 
   flashWrong(pos: vec3, seconds: number): void {
-    // Slightly higher than other overlays so it reads on top of a done dot.
-    this.wrongRing.getTransform().setWorldPosition(new vec3(pos.x, pos.y + OVERLAY_LIFT_CM * 2, pos.z));
+    // On the well surface, same height as the lit ring and done dots (the ring's 0.3 cm hole clears a 0.2 cm dot).
+    this.wrongRing.getTransform().setWorldPosition(this.lifted(pos));
     this.flashLeft = Math.max(0.01, seconds);
     this.flashTime = 0;
     this.wrongRing.enabled = true;

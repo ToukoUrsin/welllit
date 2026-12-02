@@ -4,6 +4,8 @@
 //  - label size: step label and wrong-well message both render at >= 0.8 cm text after fitting the gap.
 //  - tube glow: the glowing tube has the cyan glow colour and its halo sits on that tube.
 //  - drawn after the fit: only the lit ring on the plate, plus the rack arrow only while the glowing tube is out of view.
+//  - overlay surface: aim outline (A1, C5 0.4 cm off) and wrong-well flash (H11, C5 0.4 cm off) sit at the lit ring's
+//    world Y (within 0.05 cm) and on the picked well's centre in X/Z (within 0.05 cm).
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {WellLitVisibility} from "../Scripts/WellLitVisibility"
@@ -43,6 +45,28 @@ export class WellLitD1DesignScenario extends Scenario {
     expect(arrowDrawn).toBe(!tubeInView)
     expect(snap(main).arrowVisible).toBe(arrowDrawn)
 
+
+    // Overlay height check: an overlay must sit on the same surface as the lit ring (world Y within 0.05 cm) and be
+    // centred on the well the hit rule picked (X/Z within 0.05 cm), so at eye height it shows on that well.
+    const surface = (objName: string, well: string) => {
+      const ring = findSceneObjectByName("NextWellRing")
+      const o = findSceneObjectByName(objName)
+      if (!ring || !o) throw new Error(objName + " or NextWellRing not found")
+      const p = o.getTransform().getWorldPosition()
+      const c = main.getWellWorldPosition(well)
+      const dy = p.y - ring.getTransform().getWorldPosition().y
+      const dxz = Math.sqrt((p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z))
+      return {obj: objName, well: well, dy: Math.round(dy * 1000) / 1000, dxz: Math.round(dxz * 1000) / 1000}
+    }
+    const surfaces: any[] = []
+    const checkSurface = (objName: string, well: string) => {
+      const m = surface(objName, well)
+      surfaces.push(m)
+      log(`D1 surface ${objName} on ${well}: dY vs lit ring = ${m.dy.toFixed(3)} cm, XZ off well centre = ${m.dxz.toFixed(3)} cm`)
+      expect(Math.abs(m.dy) <= 0.05).toBe(true)
+      expect(m.dxz <= 0.05).toBe(true)
+    }
+
     // ---- Aim outline ----
     main.holdTipAt(aboveWell(main, "A1"))
     await nextFrame()
@@ -52,6 +76,7 @@ export class WellLitD1DesignScenario extends Scenario {
     expect(s.tipHeld).toBe(true)
     expect(s.aimWell).toBe("A1")
     expect(aimOnLit).toBe(true)
+    checkSurface("AimWellOutline", "A1")
 
     // 0.4 cm off C5 along the row -> still within 4.5 mm of C5.
     main.holdTipAt(aboveWell(main, "C5").add(colAxis(main).uniformScale(0.4)))
@@ -59,6 +84,7 @@ export class WellLitD1DesignScenario extends Scenario {
     s = snap(main)
     log(`D1 hold 0.4cm off C5: aimWell=${s.aimWell}`)
     expect(s.aimWell).toBe("C5")
+    checkSurface("AimWellOutline", "C5")
 
     // Diagonally between wells (0.64 cm from every centre) -> nothing.
     const between = aboveWell(main, "C5").add(main.getWellWorldPosition("D6").sub(main.getWellWorldPosition("C5")).uniformScale(0.5))
@@ -110,6 +136,8 @@ export class WellLitD1DesignScenario extends Scenario {
     expect(lp.y - benchTopY <= 1.5).toBe(true)
 
     main.releaseTipAt(aboveWell(main, "H11")) // wrong well -> widest message
+    expect(main.plateView.isWrongFlashing()).toBe(true)
+    checkSurface("WrongFlash", "H11")
     await sleep(200)
     const wrongCm = size * main.stepLabelUI.getFitScale() * CM_PER_FONT_UNIT
     log(`D1 wrong label "${main.stepLabelUI.getText()}" fit=${main.stepLabelUI.getFitScale().toFixed(3)} ~${wrongCm.toFixed(2)} cm`)
@@ -117,7 +145,7 @@ export class WellLitD1DesignScenario extends Scenario {
     expect(wrongCm >= 0.8).toBe(true)
 
     // ---- Tube glow ----
-    const st = snap(main)
+    let st = snap(main)
     const rack = main.rackView as any
     const halo = rack.haloObj as SceneObject
     const tube = rack.tubes[st.tubeGlowIndex] as SceneObject
@@ -129,6 +157,12 @@ export class WellLitD1DesignScenario extends Scenario {
     expect(halo.enabled).toBe(true)
     expect(horiz < 0.01).toBe(true)
     expect(c.g > 0.8 && c.b > 0.8 && c.r < 0.3).toBe(true)
+    // Wrong release 0.4 cm off C5: the hit rule picks C5, so the flash must sit on C5's centre (not under the tip).
+    main.releaseTipAt(aboveWell(main, "C5").add(colAxis(main).uniformScale(0.4)))
+    expect(main.plateView.isWrongFlashing()).toBe(true)
+    checkSurface("WrongFlash", "C5")
+    log("D1 SURFACE " + JSON.stringify(surfaces))
+    st = snap(main)
     log("D1 final " + fmt(st))
   }
 }
