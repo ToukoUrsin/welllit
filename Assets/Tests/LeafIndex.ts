@@ -8,6 +8,7 @@ import {WellLitC4LookAwayScenario} from "./WellLitC4LookAwayScenario"
 import {WellLitC4bCameraTurnScenario} from "./WellLitC4bCameraTurnScenario"
 import {WellLitC5WholePlateScenario} from "./WellLitC5WholePlateScenario"
 import {WellLitC6RackArrowScenario} from "./WellLitC6RackArrowScenario"
+import {WellLitC7VoiceDoneScenario} from "./WellLitC7VoiceDoneScenario"
 import {WellLitD1DesignScenario} from "./WellLitD1DesignScenario"
 import {WellLitE1HitRuleSweepScenario} from "./WellLitE1HitRuleSweepScenario"
 import {WellLitE2TipNoiseSweepScenario} from "./WellLitE2TipNoiseSweepScenario"
@@ -26,6 +27,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "c4b-camera-turn", typename: WellLitC4bCameraTurnScenario.getTypeName()},
     {id: "c5-whole-plate", typename: WellLitC5WholePlateScenario.getTypeName()},
     {id: "c6-rack-arrow", typename: WellLitC6RackArrowScenario.getTypeName()},
+    {id: "c7-voice-done", typename: WellLitC7VoiceDoneScenario.getTypeName()},
     {id: "d1-design-checks", typename: WellLitD1DesignScenario.getTypeName()},
     {id: "e1-hit-rule-sweep", typename: WellLitE1HitRuleSweepScenario.getTypeName()},
     {id: "e2-tip-noise-sweep", typename: WellLitE2TipNoiseSweepScenario.getTypeName()},

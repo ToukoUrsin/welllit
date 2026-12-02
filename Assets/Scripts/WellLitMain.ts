@@ -1,6 +1,7 @@
 // WellLitMain.ts
 // Owns: the WellLit run — phases fitting -> fitted (fitConfirmSeconds) -> running -> complete,
-// the dispense logic (dispenseAt), per-frame plate/tube visibility (look-back pulse, rack arrow),
+// the dispense logic (dispenseAt), per-frame plate/tube visibility (look-back pulse, rack arrow), the voice
+// "done" listening window (VoiceSource, WellLitVoice.ts),
 // and the public LEAF test API. Attached to WellLitRoot.
 // @inputs: plateView, rackView, previewPipette, stepLabelUI, statusLineUI, controlsUI,
 //          standInTagsUI, camera + tuning knobs (see below).
@@ -15,6 +16,7 @@ import { WellLitStatusLineUI } from "./WellLitStatusLineUI";
 import { WellLitControlsUI } from "./WellLitControlsUI";
 import { WellLitStandInTagsUI } from "./WellLitStandInTagsUI";
 import { TipSource } from "./WellLitTipSource";
+import { VoiceSource, AsrVoiceSource, isDoneCommand } from "./WellLitVoice";
 import { WellLitState, Phase } from "./WellLitState";
 import { WellLitPlateGeometry } from "./WellLitPlateGeometry";
 import { WellLitVisibility } from "./WellLitVisibility";
@@ -46,6 +48,10 @@ export interface WellLitSnapshot {
   /** Well a release would count for right now (pipette held, tip within the hit rule), else null. */
   aimWell: string | null;
   tipHeld: boolean;
+  /** Voice "done"/"next" is listened for (running phase only). */
+  voiceListening: boolean;
+  /** Voice commands that dispensed (counted for the test log). */
+  voiceDoneCount: number;
 }
 
 @component
@@ -85,6 +91,10 @@ export class WellLitMain extends BaseScriptComponent {
   private aimWell: string | null = null;
   private lastDispenseResult: DispenseResult = "ignored";
   private fitTimer: DelayedCallbackEvent;
+  // Hands-free done: both hands hold the pipette and the tube, so a final transcript of just "done"/"next"
+  // runs the Done path. Listening only while running (after the fit; stops when loaded or reset).
+  private voice: VoiceSource = new AsrVoiceSource();
+  private voiceDoneCount = 0;
 
   onAwake(): void {
     this.refsOk = this.validateRefs();
@@ -216,6 +226,14 @@ export class WellLitMain extends BaseScriptComponent {
     this.refresh();
   }
 
+  /** Test hook (LEAF c7): replace the voice source (e.g. one that feeds transcripts). Keeps the listening state. */
+  setVoiceSourceForTest(src: VoiceSource): void {
+    const wasListening = this.voice.isListening();
+    this.voice.stop();
+    this.voice = src;
+    if (wasListening) this.startVoice();
+  }
+
   newPlate(): void {
     if (!this.started) return;
     this.enterFitting();
@@ -253,6 +271,8 @@ export class WellLitMain extends BaseScriptComponent {
       lastWrongWell: this.state.lastWrongWell,
       aimWell: this.aimWell,
       tipHeld: this.tipHeld,
+      voiceListening: this.voice.isListening(),
+      voiceDoneCount: this.voiceDoneCount,
     };
   }
 
@@ -269,6 +289,7 @@ export class WellLitMain extends BaseScriptComponent {
     this.previewPipette.setSurfaceY(null);
     this.previewPipette.resetPose();
     this.setArrow(false);
+    this.stopVoice();
     this.refresh();
   }
 
@@ -277,11 +298,13 @@ export class WellLitMain extends BaseScriptComponent {
     this.state.beginRunning();
     this.plateView.showFitGrid(null);
     this.refresh();
+    this.startVoice();
   }
 
   private enterComplete(): void {
     this.plateView.setNextWell(null);
     this.setArrow(false);
+    this.stopVoice();
     // Plate loaded: the pipette goes back to its resting spot so it does not stand over the end line.
     this.previewPipette.resetPose();
   }
@@ -422,6 +445,25 @@ export class WellLitMain extends BaseScriptComponent {
     }
     if (!visible && (this.arrowVisible || this.rackView.isArrowVisible())) this.rackView.setArrow(false);
     this.arrowVisible = visible;
+  }
+
+  // ======================= Voice "done" =======================
+
+  private startVoice(): void {
+    this.voice.start((text: string, isFinal: boolean) => this.onVoiceTranscript(text, isFinal));
+  }
+
+  private stopVoice(): void {
+    this.voice.stop();
+  }
+
+  /** A final transcript that is just "done" or "next" runs the Done path (pressDone); anything else is ignored. */
+  private onVoiceTranscript(text: string, isFinal: boolean): void {
+    if (!isFinal || !isDoneCommand(text)) return;
+    if (this.state.phase !== "running") return;
+    this.voiceDoneCount++;
+    this.log('voice "' + text + '" -> done');
+    this.pressDone();
   }
 
   // ======================= Debug =======================
