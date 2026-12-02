@@ -1,18 +1,18 @@
-# LEAF results, 1 Dec 2026
+# LEAF results, 2 Dec 2026
 
-Lens Studio 5.25.1, Interactive Preview, current code. All 10 scenarios pass, run one at a time in the foreground.
+Lens Studio 5.25.1, Interactive Preview, current code and scene (after the Round 3 design pass and fixes). All 10 scenarios pass, run one at a time in the foreground.
 
-| Scenario | Result | Key evidence |
-|---|---|---|
-| c1-fit | **Pass** | Real pinches on A1 and H12, then "Plate fitted · 94 wells · CDC FINAL.TPL", then label "A1 · Standard · 1:600 · 1 of 94". |
-| c2-right-well | **Pass** | 0.4 cm off A3 → `correct`. 0.6 cm diagonally off B1 → `miss`. 0.6 cm off B1 along the row → `wrong` ("That's B2. Next is B1."). Real Done pinch advanced the step. |
-| c2b-pipette-drag | **Pass** | LEAF's simulated hand (Interaction Kit), one grab per transfer; A1 and A2 both landed 0.036 cm from target. |
-| c3-wrong-well | **Pass** | Release over D7 → `wrong`, "That's D7. Next is A2.", step unchanged, red flash on at release. |
-| c4-look-away | **Pass** | Real camera turn. Full label kept, well pulsed twice, step unchanged. |
-| c5-whole-plate | **Pass** | 94 dispenses with 1 wrong. "Plate loaded · 94 of 94 · 1 wrong well". |
-| d1-design-checks | **Pass** | Aim outline on A1 and 0.4 cm off C5, none between wells or off the plate. Labels about 1.01 cm (step) and 0.86 cm (wrong well). |
-| e1-hit-rule-sweep | **Pass** | `{"centre":[94,0,0],"r2":[752,0,0],"r4":[752,0,0],"d6":[0,0,376]}` (correct, wrong, miss): 1,598 of 1,598 within 4 mm counted for the right well, 0 of 376 at 6 mm diagonally counted. |
-| f1-mouse-drag | **Pass** | Drives Interaction Kit's real MouseInteractor. With the plane drag off, the far-field grab runs away (about 10⁹ cm). With it on: A1 `correct` with the outline on A1, then a second drag to A2 `correct`, pipette in view after each release. |
-| f2-mouse-drag-from-rest | **Pass** | Real MouseInteractor press on the pipette lying on the bench, drag to A1: tip 12.24 cm below the body while held, outline on A1, `correct`, in view. Second drag to A2: `correct`, in view. |
+| Scenario | Result | What it checks | Key evidence |
+|---|---|---|---|
+| c1-fit | **Pass** | Pinching A1 then H12 with the real IK hand fits the plate, shows the fit line for 2 seconds, then lights A1 with the first label and glows the first standard tube. | Both pinches registered (IK, no fallback); status 'Plate fitted · 94 wells · CDC FINAL.TPL' for 2.07 s; then next well A1, label 'A1 · Standard · 1:600 · 1 of 94', tube glow 0. |
+| c2-right-well | **Pass** | Releasing over the lit well, or pinching the real Done button, marks it done and advances; a release 0.4 cm off-centre still counts, and one 0.6 cm off does not. | Release over A1 correct (2 of 94); real Done pinch advanced to A3 (3 of 94); 0.4 cm off A3 correct, glow moved to tube 1 at B1; 0.6 cm diagonal miss; 0.6 cm along the row wrong ('That's B2. Next is B1.'). |
+| c2b-pipette-drag | **Pass** | The real LEAF IK hand grabs the stand-in pipette, drags its tip over the lit well and releases, twice in a row (A1, then A2 from where it was let go). | A1: 1 grab, 0.199 cm off, correct; A2: 1 grab, 0.046 cm off, correct; IK clean (no fallback), wrong count 0, next A3. |
+| c3-wrong-well | **Pass** | Releasing over a well that isn't lit flashes it red and names it in the label, without advancing or marking anything. | Release over D7 → wrong; label 'That's D7. Next is A2.'; step, done set and dot count unchanged (1 dot); wrong count 1; flash on at release and off after 1 s. |
+| c4-look-away | **Pass** | Turning the real camera so the plate leaves the view and back pulses the lit well twice and keeps the full step label, on the same step. | Camera turned (no override); plate left the view and came back; pulse count 0 → 2, label pulsed once, label still 'A2 · Standard · 1:600 · 2 of 94', step 1 unchanged. |
+| c5-whole-plate | **Pass** | All 94 dispenses in fill order, with one wrong release mid-run, end in the loaded state with every filled well dotted, G12 and H12 empty, and the true wrong count. | 94 dispenses + 1 wrong; transfer 45 = C6 'C6 · Sample 2 · 1:1200 · 45 of 94', transfer 89 'A12 · QC 1 · 89 of 94'; end 'Plate loaded · 94 of 94 · 1 wrong well', 94 dots, Done hidden, Start a new plate shown. |
+| d1-design-checks | **Pass** | Design rules: no future wells drawn by the Lens, the aim outline only when within 4.5 mm, the label flat on the bench right of the plate on the lit row at about 1 cm, and a glowing tube with a halo. | After the fit only NextWellRing is drawn; wells belong to the stand-in plate; no fit grid. Aim outline on A1 and on C5 0.4 cm off; none between wells or off the plate. Label 0.88 cm (wrong-well message 1.04 cm), tilted 18 deg, starts at x 6.70 past plate edge 6.40, z -48.15 on the lit row, 1.1 cm above the bench. Tube halo offset 0.000 cm, cyan. |
+| e1-hit-rule-sweep | **Pass** | For all 94 wells, releases at the centre, 2 mm and 4 mm off in 8 directions count, and releases 6 mm off on the 4 diagonals do not; dots and counter agree at every well. | centre [94 correct, 0 wrong, 0 miss], r2 [752,0,0], r4 [752,0,0], d6 [0,0,376]; plate state reset per well, dots match counter 94/94. |
+| f1-mouse-drag | **Pass** | IK's real MouseInteractor drags the pipette over A1 and then A2, with the tip following the pointer, the aim outline on, the release dispensing, and the pipette staying in view; it also re-runs the old far-field path for comparison. | A1: aim outline on A1, correct, tip at the well centre (0.00 cm off); A2 from where it was released: aim outline on A2, correct (0.00 cm off); pipette in view after each release; next A3. Old far-field path (not asserted): miss, still visible. |
+| f2-mouse-drag-from-rest | **Pass** | IK's real MouseInteractor presses on the pipette body in its rest pose and drags to A1, then A2: tip down while held, both releases count, and the pipette stays in view. | From rest: tip 12.24 cm below the body while held, aim outline on A1, correct (0.00 cm off), in view; second drag: aim outline on A2, correct (0.00 cm off), in view; next A3. |
 
 The F scenarios drive Interaction Kit's MouseInteractor, so they need real user input left on (`__leaf__disable_user_input=false`).
