@@ -41,7 +41,6 @@
     outlineRoot: false
     rimColor: false
     ringColor: false
-    showRims: false
     wrongColor: false
   ScriptTypesHidden:
     {}
@@ -64,7 +63,6 @@
       rimColor: !<Vec4> {x: 0.780000, y: 0.840000, z: 0.900000, w: 1.000000}
       haloColor: !<Vec4> {x: 0.620000, y: 0.930000, z: 1.000000, w: 1.000000}
       aimColor: !<Vec4> {x: 1.000000, y: 0.720000, z: 0.150000, w: 1.000000}
-      showRims: true
       debugLog: false
   ScriptTypes:
     -
@@ -82,5 +80,4 @@
     - '// @input vec4 rimColor = {0.86,0.88,0.9,1} {"widget":"color"}'
     - '// @input vec4 haloColor = {0.62,0.93,1,1} {"widget":"color"}'
     - '// @input vec4 aimColor = {1,0.72,0.15,1} {"widget":"color"}'
-    - // @input bool showRims = true
     - // @input bool debugLog

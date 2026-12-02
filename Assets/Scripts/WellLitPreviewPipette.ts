@@ -282,8 +282,9 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
     const tr = this.getSceneObject().getTransform();
     const parent = this.getSceneObject().getParent();
     const parentRot = parent ? parent.getTransform().getWorldRotation() : quat.quatIdentity();
-    const rest = parentRot.multiply(this.initialLocalRot);
-    tr.setWorldRotation(rest.multiply(quat.angleAxis(-PARK_TILT_DEG * MathUtils.DegToRad, vec3.right())));
+    // Absolute upright pose (tip down, body leaning 10 deg toward the user) -- the same pose as the resting
+    // pipette in its stand, so grabbing from rest and parking after a release never re-orient it.
+    tr.setWorldRotation(parentRot.multiply(quat.angleAxis(-PARK_TILT_DEG * MathUtils.DegToRad, vec3.right())));
     this.setTagVisible(false);
   }
 

@@ -67,8 +67,8 @@ export class WellLitF2MouseDragFromRestScenario extends Scenario {
     await nextFrame()
     await fitViaApi(main)
     const rest = pipTr.getWorldPosition()
-    // A point on the pipette body as it lies on the bench (top face, 4 cm toward the plunger end from centre).
-    const bodyPoint = rest.add(new vec3(0, 3.0, 4))
+    // A point on the pipette body as it lies on the bench (top face, 4 cm from its centre toward the tip).
+    const bodyPoint = pipTr.getWorldTransform().multiplyPoint(new vec3(0, 3.0, -4))
     log(`F2 rest root=${rest} press on body at ${bodyPoint}`)
     const a1 = await drag("from REST to A1", bodyPoint, aboveWell(main, "A1", 1))
     // Second drag from where it was released: press on the body ~6 cm above the tip.

@@ -40,7 +40,7 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
   private static readonly TAG_RECT = new vec2(5, 1.6)
   private static readonly TEXT_COLOR = new vec4(0.94, 0.97, 1.0, 1)
   // Lift so the tilted rect's lower half clears the bench surface.
-  private static readonly LIFT_CM = 0.15
+  private static readonly LIFT_CM = 0.45
   // Legacy serialized size from the first build (unreadable); treat as "use default".
   private static readonly LEGACY_SIZE = 16
 

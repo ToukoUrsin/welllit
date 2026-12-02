@@ -18,6 +18,7 @@ import { TipSource } from "./WellLitTipSource";
 import { WellLitState, Phase } from "./WellLitState";
 import { WellLitPlateGeometry } from "./WellLitPlateGeometry";
 import { WellLitVisibility } from "./WellLitVisibility";
+import { TRANSFERS } from "./WellLitPlateLayout";
 import {
   parseWellId,
   LABEL_OFFSET_FROM_COL12,
@@ -198,9 +199,20 @@ export class WellLitMain extends BaseScriptComponent {
   jumpToStepForTest(index: number): void {
     if (!this.started || (this.state.phase !== "running" && this.state.phase !== "complete")) return;
     this.state.phase = "running";
-    this.state.stepIndex = Math.max(0, Math.min(TOTAL_TRANSFERS - 1, Math.floor(index)));
+    const step = Math.max(0, Math.min(TOTAL_TRANSFERS - 1, Math.floor(index)));
+    this.state.stepIndex = step;
     this.state.labelMode = "step";
     this.state.lastWrongWell = null;
+    // Reset the plate to "transfers 1..step done" so the done dots, the done set and the label counter agree
+    // (dots == counter - 1, as in a real run) whichever well a test jumps to.
+    this.state.doneWells.clear();
+    this.plateView.clearDoneWells();
+    for (let i = 0; i < step; i++) {
+      const id = TRANSFERS[i].wellId;
+      this.state.doneWells.add(id);
+      const pos = this.geometry.wellWorldPosition(id);
+      if (pos) this.plateView.addDoneWell(pos);
+    }
     this.refresh();
   }
 

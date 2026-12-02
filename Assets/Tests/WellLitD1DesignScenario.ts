@@ -5,7 +5,7 @@
 //  - tube glow: the glowing tube has the cyan glow colour and its halo sits on that tube.
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {getMain, snap, fmt, log, fitViaApi, aboveWell, colAxis, sleep, nextFrame} from "./WellLitTestKit"
+import {getMain, snap, fmt, log, fitViaApi, aboveWell, colAxis, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
 
 // Font units -> cm cap height, measured in the preview: at size 90 and fit scale 1 the "N" of the
 // step label spans 0.95 cm in an orthographic top view; the label is tilted so its text-up axis is
@@ -19,6 +19,19 @@ export class WellLitD1DesignScenario extends Scenario {
     const main = getMain()
     await fitViaApi(main)
     await nextFrame()
+
+    // ---- No future wells drawn by the Lens ----
+    // Right after the fit, the only Lens overlay is the lit ring; the plate's 96 wells are the stand-in
+    // plate's own mesh (StandInWells under Plate [PREVIEW STAND-IN]), not a Lens overlay.
+    const drawn0 = main.plateView.getDrawnOverlayNames()
+    const standInWells = findSceneObjectByName("StandInWells")
+    const wellsParent = standInWells ? standInWells.getParent().name : "none"
+    const fitGrid = findSceneObjectByName("FitGrid")
+    log(`D1 overlays after fit: [${drawn0.join(", ")}] standInWells parent=${wellsParent} fitGrid=${fitGrid ? "present" : "absent"}`)
+    expect(drawn0.length).toBe(1)
+    expect(drawn0[0]).toBe("NextWellRing")
+    expect(wellsParent).toBe("Plate [PREVIEW STAND-IN]")
+    expect(fitGrid === null || fitGrid === undefined || !fitGrid.enabled).toBe(true)
 
     // ---- Aim outline ----
     main.holdTipAt(aboveWell(main, "A1"))
@@ -69,6 +82,22 @@ export class WellLitD1DesignScenario extends Scenario {
     const stepCm = size * main.stepLabelUI.getFitScale() * CM_PER_FONT_UNIT
     log(`D1 step label "${main.stepLabelUI.getText()}" size=${size} fit=${main.stepLabelUI.getFitScale().toFixed(3)} ~${stepCm.toFixed(2)} cm`)
     expect(stepCm >= 0.8).toBe(true)
+    expect(stepCm <= 1.2).toBe(true)
+
+    // ---- Label lies on the bench, past the plate's right edge, on the lit row (A2 is lit now) ----
+    const lt = main.stepLabelUI.getSceneObject().getTransform()
+    const up = lt.getWorldRotation().multiplyVec3(vec3.up())      // text "up" direction
+    const tiltDeg = Math.asin(Math.min(1, Math.abs(up.y))) * 180 / Math.PI // angle of the label above the bench
+    const lp = lt.getWorldPosition()
+    const plateRightX = main.getWellWorldPosition("A12").x + 1.45
+    const rowZ = main.getWellWorldPosition("A2").z
+    const benchTopY = -40
+    log(`D1 label pose: tilt=${tiltDeg.toFixed(1)}deg above bench, start x=${lp.x.toFixed(2)} (plate edge ${plateRightX.toFixed(2)}), ` +
+      `z=${lp.z.toFixed(2)} (lit row ${rowZ.toFixed(2)}), y=${lp.y.toFixed(2)} (bench ${benchTopY})`)
+    expect(tiltDeg <= 30).toBe(true)
+    expect(lp.x >= plateRightX).toBe(true)
+    expect(Math.abs(lp.z - rowZ) <= 0.5).toBe(true)
+    expect(lp.y - benchTopY <= 1.5).toBe(true)
 
     main.releaseTipAt(aboveWell(main, "H11")) // wrong well -> widest message
     await sleep(200)

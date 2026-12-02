@@ -69,14 +69,14 @@ export const TIP_LOCAL = { x: 0, y: 0.4, z: -12.5 };
 
 // ---- Overlay offsets ----
 /** Step label anchor relative to the lit row's column-12 well centre. */
-// x: 0.5 cm past the plate's right edge (col 12 centre 4.95 + 1.45 = plate edge 6.4, + 0.5).
-// y: low on the bench, just enough lift that the tilted 3-line block clears the bench top.
-// The label fits in the ~10 cm gap to the resting pipette (see WellLitStepLabelUI.maxWidthCm).
-export const LABEL_OFFSET_FROM_COL12 = { x: 1.95, y: 1.0, z: 0 };
+// x: 0.3 cm past the plate's right edge (col 12 centre 4.95 + 1.45 = plate edge 6.4, + 0.3).
+// y: flat on the bench (bench top -40): the 18 deg tilted 3-line block clears the bench top by ~0.5 cm.
+// Fits a 10.3 cm lane (WellLitStepLabelUI.maxWidthCm); the pipette rests upright in a stand behind it.
+export const LABEL_OFFSET_FROM_COL12 = { x: 1.75, y: -0.3, z: 0 };
 /** Rack arrow relative to the lit row's column-1 well centre. */
 export const ARROW_OFFSET_FROM_COL1 = { x: -2.95, y: 0.05, z: 0 };
 /** Lift for flat overlays (rings/dots) above a well centre on the plate top. */
-export const OVERLAY_LIFT_CM = 0.03;
+export const OVERLAY_LIFT_CM = 0.08; // above the stand-in wells (+0.03..0.04) so overlays never z-fight with them
 
 // ---- Colours (RGBA 0..1). Additive display: keep them light. ----
 export type RGBA = [number, number, number, number];

@@ -38,7 +38,8 @@ export class WellLitF1MouseDragScenario extends Scenario {
     const mouseDrag = async (label: string, tipTarget: vec3, release: boolean): Promise<string> => {
       const root0 = pipTr.getWorldPosition()
       const tip0 = main.previewPipette.getTipWorldPosition()
-      const grip = root0.add(new vec3(0, 3.2, 0)) // top face of the collider at the grip
+      // A visible point on the pipette (top face of its collider, 4 cm toward the tip), in its own frame.
+      const grip = pipTr.getWorldTransform().multiplyPoint(new vec3(0, 3.2, -4))
       setCursorAt(grip)
       await frames(FRAMES_PER_STEP)
       mi.isDown = true

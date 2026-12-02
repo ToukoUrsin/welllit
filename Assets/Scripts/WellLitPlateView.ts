@@ -37,7 +37,6 @@ export class WellLitPlateView extends BaseScriptComponent {
   @input @widget(new ColorWidget()) rimColor: vec4 = new vec4(0.86, 0.88, 0.9, 1.0);
   @input @widget(new ColorWidget()) haloColor: vec4 = new vec4(0.62, 0.93, 1.0, 1.0);
   @input @widget(new ColorWidget()) aimColor: vec4 = new vec4(1.0, 0.72, 0.15, 1.0);
-  @input showRims: boolean = true;
   @input debugLog: boolean = false;
 
   private cornerTappedEvent = new Event<string>();
@@ -49,8 +48,6 @@ export class WellLitPlateView extends BaseScriptComponent {
   private dots: SceneObject[] = [];
   private doneCount = 0;
   private wrongRing: SceneObject = null;
-  private gridObj: SceneObject = null;
-  private gridVisual: RenderMeshVisual = null;
   private targetRings: { [id: string]: SceneObject } = {};
   private targetMats: { [id: string]: Material } = {};
 
@@ -81,27 +78,8 @@ export class WellLitPlateView extends BaseScriptComponent {
     this.fitTargetH12 = ensure(this.fitTargetH12, "FitTargetH12", new vec3(4.95, 1.6, 3.15));
     this.markersRoot = ensure(this.markersRoot, "WellMarkers", new vec3(0, 1.45, 0));
 
-    // 1. Well rims (physical plate detail, merged mesh, child of this object).
-    if (this.showRims) {
-      const centers: number[][] = [];
-      for (let r = 0; r < PLATE_ROWS; r++) {
-        for (let c = 1; c <= PLATE_COLS; c++) {
-          const w = defaultWellLocal(r, c);
-          centers.push([w.x, w.z]);
-        }
-      }
-      const rimMat = WellLitMeshKit.tintedMaterial(this.rimColor, this.baseMaterial);
-      const rims = WellLitMeshKit.addVisual(this.sceneObject, "WellRims", WellLitMeshKit.ringsAt(centers, 0.37, 0.4), rimMat);
-      rims.getSceneObject().getTransform().setLocalPosition(new vec3(0, PLATE_TOP_LOCAL_Y + 0.01, 0));
-
-      // Edge tick hints: 8 dots left of column 1, 12 above row A.
-      const ticks: number[][] = [];
-      const a1 = defaultWellLocal(0, 1);
-      for (let r = 0; r < PLATE_ROWS; r++) ticks.push([a1.x - WELL_PITCH_CM, defaultWellLocal(r, 1).z]);
-      for (let c = 1; c <= PLATE_COLS; c++) ticks.push([defaultWellLocal(0, c).x, a1.z - WELL_PITCH_CM]);
-      const tickVis = WellLitMeshKit.addVisual(this.sceneObject, "EdgeTicks", WellLitMeshKit.ringsAt(ticks, 0, 0.08, 10), rimMat);
-      tickVis.getSceneObject().getTransform().setLocalPosition(new vec3(0, PLATE_TOP_LOCAL_Y + 0.01, 0));
-    }
+    // The plate's own 96 wells belong to the stand-in plate mesh (WellLitStandInDetail), not to the Lens:
+    // the Lens never draws future wells -- only done dots, the lit ring, the aim outline and the red flash.
 
     // 2. Outline.
     const outline = WellLitMeshKit.addVisual(
@@ -169,15 +147,6 @@ export class WellLitPlateView extends BaseScriptComponent {
       WellLitMeshKit.tintedMaterial(this.wrongColor, this.baseMaterial)
     ).getSceneObject();
     this.wrongRing.enabled = false;
-
-    this.gridVisual = WellLitMeshKit.addVisual(
-      this.markersRoot,
-      "FitGrid",
-      WellLitMeshKit.ringsAt([[0, 0]], 0.3, 0.38),
-      WellLitMeshKit.tintedMaterial(WellLitMeshKit.toVec4(COLORS.fitGrid), this.baseMaterial)
-    );
-    this.gridObj = this.gridVisual.getSceneObject();
-    this.gridObj.enabled = false;
 
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
@@ -291,22 +260,19 @@ export class WellLitPlateView extends BaseScriptComponent {
     if (this.outlineObj && !isNull(this.outlineObj)) this.outlineObj.enabled = visible;
   }
 
-  showFitGrid(positions: vec3[] | null): void {
-    if (!positions || positions.length === 0) {
-      this.gridObj.enabled = false;
-      return;
+  /** Kept for API compatibility: the Lens does not draw the 96-well grid (future wells are not drawn). */
+  showFitGrid(_positions: vec3[] | null): void {}
+
+  /** Names of the Lens overlay objects currently drawn under the markers root (for tests). */
+  getDrawnOverlayNames(): string[] {
+    const out: string[] = [];
+    const root = this.markersRoot;
+    if (!root || isNull(root) || !root.enabled) return out;
+    for (let i = 0; i < root.getChildrenCount(); i++) {
+      const c = root.getChild(i);
+      if (c.enabled) out.push(c.name);
     }
-    const inv = this.markersRoot.getTransform().getInvertedWorldTransform();
-    const centers: number[][] = [];
-    let ySum = 0;
-    for (let i = 0; i < positions.length; i++) {
-      const l = inv.multiplyPoint(positions[i]);
-      centers.push([l.x, l.z]);
-      ySum += l.y;
-    }
-    this.gridVisual.mesh = WellLitMeshKit.ringsAt(centers, 0.3, 0.38);
-    this.gridObj.getTransform().setLocalPosition(new vec3(0, ySum / positions.length + OVERLAY_LIFT_CM, 0));
-    this.gridObj.enabled = true;
+    return out;
   }
 
   setNextWell(pos: vec3 | null): void {

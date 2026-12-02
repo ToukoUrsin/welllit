@@ -196,6 +196,39 @@
     - !<own> 276368e3-f687-4cc6-947d-24de3a78c9af
   Components:
     []
+- !<ScriptComponent/027ccffe-59a0-4065-90b2-155aecd96401>
+  PrefabRemaps:
+    []
+  Name: WellLitStandInDetail
+  Enabled: true
+  ScriptAsset: !<reference> 6d33f7e0-71ed-4b69-ac89-ddad4a3098a2
+  ScriptInputsDefault:
+    benchWidthCm: true
+    splashbackHeightCm: true
+    wellRimColor: true
+    wellFloorColor: true
+    benchTopColor: true
+    benchEdgeColor: true
+    standColor: true
+    splashbackColor: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      plateStandIn: !<reference.SceneObject> 6cd989dd-e55f-4b36-b0c4-240ac3565303
+      benchWidthCm: !<float> 140.000000
+      benchDepthCm: !<float> 55.000000
+      splashbackHeightCm: !<float> 45.000000
+      wellRimColor: !<Vec4> {x: 0.800000, y: 0.820000, z: 0.860000, w: 1.000000}
+      wellFloorColor: !<Vec4> {x: 0.860000, y: 0.880000, z: 0.910000, w: 1.000000}
+      benchTopColor: !<Vec4> {x: 0.260000, y: 0.270000, z: 0.290000, w: 1.000000}
+      benchEdgeColor: !<Vec4> {x: 0.720000, y: 0.750000, z: 0.790000, w: 1.000000}
+      standColor: !<Vec4> {x: 0.800000, y: 0.820000, z: 0.860000, w: 1.000000}
+      pipetteStandWorld: !<Vec3> {x: 12.000000, y: -40.000000, z: -60.000000}
+      splashbackColor: !<Vec4> {x: 0.880000, y: 0.890000, z: 0.900000, w: 1.000000}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/0451d993-a1f7-464e-9b69-32c0d9af8ed7>
   PrefabRemaps:
     []
@@ -1091,7 +1124,7 @@
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    Scale: {x: 233.333328, y: 100.000000, z: 137.500000}
     HasSegmentScaleCompensation: false
   Children:
     - !<own> daef5159-0e6a-486e-93e4-ffcc2d42da50
@@ -1179,7 +1212,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -3.400000, y: 0.100000, z: 9.500000}
+    Position: {x: 4.500000, y: -3.700000, z: -12.690000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1226,7 +1259,7 @@
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 6.900000, y: -37.599998, z: -48.150002}
-    Rotation: {x: -65.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: -72.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
@@ -1614,14 +1647,14 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -42.000000, z: -45.000000}
+    Position: {x: 0.000000, y: -42.000000, z: -55.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     - !<own> 4a9ec58f-1257-4334-b5f1-5d345b4ef483
   Components:
-    []
+    - !<own> 027ccffe-59a0-4065-90b2-155aecd96401
 - !<SceneObject/71123d53-216f-449f-9e84-0c5a30f1df4a>
   PrefabRemaps:
     []
@@ -1902,7 +1935,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -22.000000, y: -0.100000, z: 7.500000}
+    Position: {x: -12.000000, y: -0.100000, z: 12.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2104,8 +2137,8 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 17.200001, y: -40.000000, z: -45.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Position: {x: 12.000000, y: -26.760000, z: -57.439999}
+    Rotation: {x: -80.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
@@ -2186,7 +2219,6 @@
     outlineColor: true
     haloColor: true
     aimColor: true
-    showRims: true
     debugLog: true
   ScriptTypesDefault:
     {}
@@ -2204,7 +2236,6 @@
       rimColor: !<Vec4> {x: 0.860000, y: 0.880000, z: 0.900000, w: 1.000000}
       haloColor: !<Vec4> {x: 0.620000, y: 0.930000, z: 1.000000, w: 1.000000}
       aimColor: !<Vec4> {x: 1.000000, y: 0.720000, z: 0.150000, w: 1.000000}
-      showRims: true
       debugLog: false
   ScriptTypes:
     "":
@@ -2668,7 +2699,7 @@
       rectWidth: !<float> 15.000000
       rectHeight: 3.600000
       xOffset: !<float> 0.000000
-      maxWidthCm: 7.800000
+      maxWidthCm: 10.300000
   ScriptTypes:
     "":
       {}

@@ -1,0 +1,77 @@
+- !<AssetImportMetadata/2c843cf3-87d4-4a71-9fae-00f815b87b3a>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 6d33f7e0-71ed-4b69-ac89-ddad4a3098a2
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 6d33f7e0-71ed-4b69-ac89-ddad4a3098a2
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 19acb0a1-4a5b-4295-b81f-a2ed8a9f8112
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/19acb0a1-4a5b-4295-b81f-a2ed8a9f8112>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: ea86980d-d8de-4185-9ab3-60cbf993da29
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    benchDepthCm: false
+    benchEdgeColor: false
+    benchTopColor: false
+    benchWidthCm: false
+    pipetteStandWorld: false
+    plateStandIn: false
+    splashbackColor: false
+    splashbackHeightCm: false
+    standColor: false
+    wellFloorColor: false
+    wellRimColor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - plateStandIn: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      benchWidthCm: !<float> 140.000000
+      benchDepthCm: !<float> 70.000000
+      splashbackHeightCm: !<float> 45.000000
+      wellRimColor: !<Vec4> {x: 0.800000, y: 0.820000, z: 0.860000, w: 1.000000}
+      wellFloorColor: !<Vec4> {x: 0.860000, y: 0.880000, z: 0.910000, w: 1.000000}
+      benchTopColor: !<Vec4> {x: 0.260000, y: 0.270000, z: 0.290000, w: 1.000000}
+      benchEdgeColor: !<Vec4> {x: 0.720000, y: 0.750000, z: 0.790000, w: 1.000000}
+      standColor: !<Vec4> {x: 0.800000, y: 0.820000, z: 0.860000, w: 1.000000}
+      pipetteStandWorld: !<Vec3> {x: 10.000000, y: -40.000000, z: -54.000000}
+      splashbackColor: !<Vec4> {x: 0.880000, y: 0.890000, z: 0.900000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject plateStandIn {"hint":"Plate [PREVIEW STAND-IN] (its wells are built as a child of it)"}'
+    - // @input float benchWidthCm = 140
+    - // @input float benchDepthCm = 70
+    - // @input float splashbackHeightCm = 45
+    - '// @input vec4 wellRimColor = {0.8,0.82,0.86,1} {"widget":"color"}'
+    - '// @input vec4 wellFloorColor = {0.86,0.88,0.91,1} {"widget":"color"}'
+    - '// @input vec4 benchTopColor = {0.26,0.27,0.29,1} {"widget":"color"}'
+    - '// @input vec4 benchEdgeColor = {0.86,0.88,0.9,1} {"widget":"color"}'
+    - '// @input vec4 standColor = {0.8,0.82,0.86,1} {"widget":"color"}'
+    - '// @input vec3 pipetteStandWorld = {12,-40,-60} {"hint":"World position of the pipette stand base (on the bench top)"}'
+    - '// @input vec4 splashbackColor = {0.88,0.89,0.9,1} {"widget":"color"}'

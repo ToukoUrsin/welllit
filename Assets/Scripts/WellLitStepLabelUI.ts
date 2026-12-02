@@ -42,7 +42,7 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
 
   @input
   @hint("Max label block width in cm (gap between plate edge and resting pipette). Text is scaled down to fit.")
-  maxWidthCm: number = 7.8
+  maxWidthCm: number = 10.3
 
   // First-build serialized values (one long 0.5 cm line); treated as "use the new defaults".
   private static readonly LEGACY_SIZE = 48
@@ -110,7 +110,7 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
   private fitToWidth(): void {
     const t = this.content ? this.content.textComponent : null
     if (!t || isNull(t) || !this.fitPivot) return
-    const maxW = this.maxWidthCm > 0 ? this.maxWidthCm : 7.8
+    const maxW = this.maxWidthCm > 0 ? this.maxWidthCm : 10.3
     let w = 0
     try {
       const r = t.getBoundingBox()
@@ -141,16 +141,17 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
   }
 
   /**
-   * Compact display form (narrow bench gap):
-   * - "<Sample> · <dilution> · <n> of <N>" -> one item per line
-   * - "<Sentence.> <Sentence.>"            -> one sentence per line
-   * - anything else unchanged.
+   * Flat bench label: three short lines (well + contents / dilution / count), so it stays narrow.
    */
   public static formatForDisplay(text: string): string {
     if (!text) return ""
-    if (text.indexOf(" · ") > 0) {
-      const parts = text.split(" · ").map((x) => x.trim()).filter((x) => x.length > 0)
-      if (parts.length > 1) return parts.join("\n")
+    // "<well> · <group> · <dilution> · <n> of <N>" -> "<well> · <group>" / "<dilution>" / "<n> of <N>"
+    // (QC has no dilution: "<well> · <group>" / "<n> of <N>").
+    const sep = " · "
+    if (text.indexOf(sep) > 0) {
+      const parts = text.split(sep).map((x) => x.trim()).filter((x) => x.length > 0)
+      if (parts.length >= 3) return [parts[0] + sep + parts[1]].concat(parts.slice(2)).join("\n")
+      if (parts.length === 2) return parts.join("\n")
     }
     // Two sentences: break after the first ". " / "! " / "? ".
     const s = /^(.+?[.!?])\s+(\S.*)$/.exec(text)
