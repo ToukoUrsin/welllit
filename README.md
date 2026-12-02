@@ -128,7 +128,7 @@ How it was built:
 - **Ours, not CDC's:** the template says what goes in each well, not the pipetting order. The order the Lens walks (standards, then samples, then QCs) is ours.
 - **Real:** plate geometry at the ANSI/SLAS footprint.
 - **Stand-in:** the bench, plate, tube rack, pipette and pipette stand are virtual and labelled "preview stand-in" in the scene.
-- **Simulated:** in the preview the pipette is moved with the mouse or by LEAF's simulated hand. In the video, the whole-plate fill (LEAF test c5) and the sweep (e1) release the tip in code at each well, with no hand or mouse; both are labelled and shown in real time.
+- **Simulated:** in the preview the pipette is moved with the mouse or by LEAF's simulated hand. In the video, the whole-plate fill (LEAF test c5) releases the tip in code at each well, with no hand or mouse; it is labelled and shown in real time.
 
 ## Limits
 
