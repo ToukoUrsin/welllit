@@ -16,7 +16,7 @@ import { WellLitStatusLineUI } from "./WellLitStatusLineUI";
 import { WellLitControlsUI } from "./WellLitControlsUI";
 import { WellLitStandInTagsUI } from "./WellLitStandInTagsUI";
 import { TipSource } from "./WellLitTipSource";
-import { VoiceSource, AsrVoiceSource, isDoneCommand } from "./WellLitVoice";
+import { VoiceSource, AsrVoiceSource, doneCommandWord } from "./WellLitVoice";
 import { WellLitState, Phase } from "./WellLitState";
 import { WellLitPlateGeometry } from "./WellLitPlateGeometry";
 import { WellLitVisibility } from "./WellLitVisibility";
@@ -95,11 +95,16 @@ export class WellLitMain extends BaseScriptComponent {
   // runs the Done path. Listening only while running (after the fit; stops when loaded or reset).
   private voice: VoiceSource = new AsrVoiceSource();
   private voiceDoneCount = 0;
+  /** How long the label shows 'Heard "done"' after a voice command counted. */
+  private static readonly HEARD_SECONDS = 1.5;
+  private heardTimer: DelayedCallbackEvent;
 
   onAwake(): void {
     this.refsOk = this.validateRefs();
     this.fitTimer = this.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent;
     this.fitTimer.bind(() => this.onFitConfirmElapsed());
+    this.heardTimer = this.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent;
+    this.heardTimer.bind(() => this.onHeardElapsed());
     // Cross-component work waits for OnStartEvent: siblings have not awoken yet.
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
@@ -459,11 +464,26 @@ export class WellLitMain extends BaseScriptComponent {
 
   /** A final transcript that is just "done" or "next" runs the Done path (pressDone); anything else is ignored. */
   private onVoiceTranscript(text: string, isFinal: boolean): void {
-    if (!isFinal || !isDoneCommand(text)) return;
-    if (this.state.phase !== "running") return;
+    const word = isFinal ? doneCommandWord(text) : null;
+    if (!word || this.state.phase !== "running") return;
+    const step = this.state.stepIndex;
     this.voiceDoneCount++;
     this.log('voice "' + text + '" -> done');
     this.pressDone();
+    // Feedback where the eyes already are: for HEARD_SECONDS the label gets a first line 'Heard "done"'.
+    // (Not when the plate just completed -- the end line says it all.)
+    if (this.state.phase === "running" && this.state.stepIndex === step + 1) {
+      this.state.labelMode = "heard";
+      this.state.heardWord = word;
+      this.refresh();
+      this.heardTimer.reset(WellLitMain.HEARD_SECONDS);
+    }
+  }
+
+  private onHeardElapsed(): void {
+    if (this.state.labelMode !== "heard") return; // a release or look-back already replaced it
+    this.state.labelMode = "step";
+    this.refresh();
   }
 
   // ======================= Debug =======================

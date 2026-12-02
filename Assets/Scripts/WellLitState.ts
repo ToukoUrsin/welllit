@@ -10,7 +10,7 @@ import { Transfer, TRANSFERS, formatStepLabel } from "./WellLitPlateLayout";
 export type Phase = "fitting" | "fitted" | "running" | "complete";
 export type SubmitResult = "correct" | "wrong" | "ignored";
 export type CornerResult = "a1" | "fitted" | "ignored";
-export type LabelMode = "step" | "wrong";
+export type LabelMode = "step" | "wrong" | "heard";
 
 const SEP = " · ";
 
@@ -22,6 +22,8 @@ export class WellLitState {
   lastWrongWell: string | null = null;
   a1Tapped: boolean = false;
   labelMode: LabelMode = "step";
+  /** Voice command word shown for a moment after it counted ("done" / "next"); used when labelMode is "heard". */
+  heardWord: string | null = null;
 
   reset(): void {
     this.phase = "fitting";
@@ -113,6 +115,9 @@ export class WellLitState {
     switch (this.labelMode) {
       case "wrong":
         return `That's ${this.lastWrongWell}. Next is ${next}.`;
+      case "heard":
+        // Voice feedback: an extra short first line above the normal step label (well/step info unchanged).
+        return `Heard "${this.heardWord}"` + SEP + formatStepLabel(t);
       case "step":
       default:
         return formatStepLabel(t);

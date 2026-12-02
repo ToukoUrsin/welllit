@@ -27,7 +27,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "c4b-camera-turn", typename: WellLitC4bCameraTurnScenario.getTypeName()},
     {id: "c5-whole-plate", typename: WellLitC5WholePlateScenario.getTypeName()},
     {id: "c6-rack-arrow", typename: WellLitC6RackArrowScenario.getTypeName()},
-    {id: "c7-voice-done", typename: WellLitC7VoiceDoneScenario.getTypeName()},
+    {id: "c7-voice-done", typename: WellLitC7VoiceDoneScenario.getTypeName(), parameters: {paced: {default: "false", type: "enum", options: ["false", "true"]}}},
     {id: "d1-design-checks", typename: WellLitD1DesignScenario.getTypeName()},
     {id: "e1-hit-rule-sweep", typename: WellLitE1HitRuleSweepScenario.getTypeName()},
     {id: "e2-tip-noise-sweep", typename: WellLitE2TipNoiseSweepScenario.getTypeName()},
