@@ -9,7 +9,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {WellLitVisibility} from "../Scripts/WellLitVisibility"
-import {getMain, snap, fmt, log, fitViaApi, aboveWell, colAxis, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
+import {getMain, snap, fmt, log, fitViaApi, aboveWell, colAxis, rowAxis, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
 
 // Font units -> cm cap height, measured in the preview: at size 90 and fit scale 1 the "N" of the
 // step label spans 0.95 cm in an orthographic top view; the label is tilted so its text-up axis is
@@ -125,14 +125,20 @@ export class WellLitD1DesignScenario extends Scenario {
     const up = lt.getWorldRotation().multiplyVec3(vec3.up())      // text "up" direction
     const tiltDeg = Math.asin(Math.min(1, Math.abs(up.y))) * 180 / Math.PI // angle of the label above the bench
     const lp = lt.getWorldPosition()
-    const plateRightX = main.getWellWorldPosition("A12").x + 1.45
-    const rowZ = main.getWellWorldPosition("A2").z
+    // In the fitted plate's own frame (the plate can sit at any yaw): u = cm along the columns from A1, v = cm along
+    // the rows from A1. The plate's right edge is 1.45 cm past column 12; the lit row (A) is v = 0.
+    const a1w = main.getWellWorldPosition("A1")
+    const rel = lp.sub(a1w)
+    const u = rel.dot(colAxis(main))
+    const v = rel.dot(rowAxis(main))
+    const plateRightU = main.getWellWorldPosition("A12").sub(a1w).dot(colAxis(main)) + 1.45
+    const rowV = main.getWellWorldPosition("A2").sub(a1w).dot(rowAxis(main))
     const benchTopY = -40
-    log(`D1 label pose: tilt=${tiltDeg.toFixed(1)}deg above bench, start x=${lp.x.toFixed(2)} (plate edge ${plateRightX.toFixed(2)}), ` +
-      `z=${lp.z.toFixed(2)} (lit row ${rowZ.toFixed(2)}), y=${lp.y.toFixed(2)} (bench ${benchTopY})`)
+    log(`D1 label pose (plate frame): tilt=${tiltDeg.toFixed(1)}deg above bench, starts ${u.toFixed(2)} cm along the columns ` +
+      `(plate edge ${plateRightU.toFixed(2)}), ${v.toFixed(2)} cm along the rows (lit row ${rowV.toFixed(2)}), y=${lp.y.toFixed(2)} (bench ${benchTopY})`)
     expect(tiltDeg <= 30).toBe(true)
-    expect(lp.x >= plateRightX).toBe(true)
-    expect(Math.abs(lp.z - rowZ) <= 0.5).toBe(true)
+    expect(u >= plateRightU).toBe(true)
+    expect(Math.abs(v - rowV) <= 0.5).toBe(true)
     expect(lp.y - benchTopY <= 1.5).toBe(true)
 
     main.releaseTipAt(aboveWell(main, "H11")) // wrong well -> widest message

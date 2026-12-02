@@ -39,7 +39,13 @@ export class WellLitPlateView extends BaseScriptComponent {
   @input @widget(new ColorWidget()) rimColor: vec4 = new vec4(0.86, 0.88, 0.9, 1.0);
   @input @widget(new ColorWidget()) haloColor: vec4 = new vec4(0.62, 0.93, 1.0, 1.0);
   @input @widget(new ColorWidget()) aimColor: vec4 = new vec4(1.0, 0.72, 0.15, 1.0);
+  // Stand-in plate pose on the bench (the physical plate the user fits to). The default start pose is visibly not
+  // square to the bench, so the preview shows the Lens following the fitted grid, not a stored pose.
+  @input @hint("Stand-in plate yaw on the bench (degrees)") standInYawDeg: number = 8;
+  @input @hint("Stand-in plate X offset (cm, + = right)") standInOffsetXCm: number = 0;
+  @input @hint("Stand-in plate Z offset (cm, + = toward the camera)") standInOffsetZCm: number = 2;
   @input debugLog: boolean = false;
+  private baseLocalPos: vec3 = null;
 
   /** A pinch or click on the plate's top surface during fitting, at its world hit point (A1 first, then H12). */
   private plateTappedEvent = new Event<vec3>();
@@ -61,6 +67,7 @@ export class WellLitPlateView extends BaseScriptComponent {
   private flashTime = 0;
 
   onAwake(): void {
+    this.baseLocalPos = this.getTransform().getLocalPosition();
     const plateTf = this.getTransform();
     const plateWorld = plateTf.getWorldPosition();
 
@@ -101,6 +108,7 @@ export class WellLitPlateView extends BaseScriptComponent {
     this.fitTargetH12.enabled = false;
     this.buildTapSurface();
     this.tapSurface.enabled = true;
+    this.setStandInPose(this.standInYawDeg, this.standInOffsetXCm, this.standInOffsetZCm);
 
     // 4. Markers.
     // Lit well: bright thick ring + soft halo (~2x well size). Halo = two pale rings just below the
@@ -263,6 +271,30 @@ export class WellLitPlateView extends BaseScriptComponent {
     if (!parsed) return wm.multiplyPoint(new vec3(0, PLATE_TOP_LOCAL_Y, 0));
     const l = defaultWellLocal(parsed.row, parsed.col);
     return wm.multiplyPoint(new vec3(l.x, l.y, l.z));
+  }
+
+  /**
+   * Places the stand-in plate on the bench: yaw (deg) about world up and an X/Z offset (cm) from its authored spot.
+   * Its own children (mesh, wells, tap surface) follow; the A1/H12 hint rings and the pre-fit outline are re-placed.
+   * Lens overlays are not touched here: after a fit they follow the fitted grid.
+   */
+  setStandInPose(yawDeg: number, offsetXCm: number, offsetZCm: number): void {
+    const tr = this.getTransform();
+    if (!this.baseLocalPos) this.baseLocalPos = tr.getLocalPosition();
+    tr.setLocalPosition(this.baseLocalPos.add(new vec3(offsetXCm, 0, offsetZCm)));
+    tr.setLocalRotation(quat.angleAxis(yawDeg * MathUtils.DegToRad, vec3.up()));
+    const rot = tr.getWorldRotation();
+    const place = (so: SceneObject, id: string) => {
+      if (!so || isNull(so)) return;
+      so.getTransform().setWorldPosition(this.getDefaultWellWorldPosition(id).add(new vec3(0, 0.2, 0)));
+      so.getTransform().setWorldRotation(rot);
+    };
+    place(this.fitTargetA1, "A1");
+    place(this.fitTargetH12, "H12");
+    if (this.outlineRoot && !isNull(this.outlineRoot)) {
+      this.outlineRoot.getTransform().setWorldPosition(tr.getWorldTransform().multiplyPoint(new vec3(0, PLATE_TOP_LOCAL_Y + 0.05, 0)));
+      this.outlineRoot.getTransform().setWorldRotation(rot);
+    }
   }
 
   getPlateCornersWorld(): vec3[] {

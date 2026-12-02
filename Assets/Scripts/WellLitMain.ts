@@ -28,6 +28,10 @@ import {
   TOTAL_TRANSFERS,
 } from "./WellLitSceneContracts";
 
+/** Done / New plate: this far in front of row H (along the plate's rows) and below the plate top. */
+const CONTROLS_FRONT_OF_ROW_H_CM = 3.25;
+const CONTROLS_BELOW_TOP_CM = -0.8;
+
 export type DispenseResult = "correct" | "wrong" | "miss" | "ignored";
 
 export interface WellLitSnapshot {
@@ -174,6 +178,7 @@ export class WellLitMain extends BaseScriptComponent {
       this.plateView.setOutlineVisible(false);
       this.plateView.showFitGrid(this.geometry.allWellWorldPositions());
       this.previewPipette.setSurfaceY(this.geometry.getPlaneY());
+      this.placeControls();
       this.fitTimer.reset(Math.max(0.01, this.fitConfirmSeconds));
       this.log("plate fitted");
     }
@@ -317,6 +322,7 @@ export class WellLitMain extends BaseScriptComponent {
     this.previewPipette.resetPose();
     this.setArrow(false);
     this.stopVoice();
+    this.placeControls();
     this.refresh();
   }
 
@@ -348,7 +354,7 @@ export class WellLitMain extends BaseScriptComponent {
     if (label.length > 0) {
       if (this.stepLabelUI.getText() !== label) this.stepLabelUI.setText(label);
       const anchor = this.labelAnchorFor(next);
-      if (anchor) this.stepLabelUI.setAnchorWorld(anchor);
+      if (anchor) this.stepLabelUI.setAnchorWorld(anchor, this.geometry.getYawRad());
     }
     this.stepLabelUI.setVisible(label.length > 0 && this.plateVisible);
 
@@ -375,8 +381,33 @@ export class WellLitMain extends BaseScriptComponent {
     if (!p) return null;
     const col12 = this.geometry.wellWorldPositionRC(p.row, 12);
     if (!col12) return null;
-    return col12.add(new vec3(LABEL_OFFSET_FROM_COL12.x, LABEL_OFFSET_FROM_COL12.y, LABEL_OFFSET_FROM_COL12.z));
+    return this.gridOffset(col12, LABEL_OFFSET_FROM_COL12);
   }
+
+  /** p + offset given in the fitted grid's frame (x along the columns, y up, z along the rows). */
+  private gridOffset(p: vec3, o: { x: number; y: number; z: number }): vec3 {
+    const c = this.geometry.getColAxis();
+    const r = this.geometry.getRowAxis();
+    return p.add(c.uniformScale(o.x)).add(new vec3(0, o.y, 0)).add(r.uniformScale(o.z));
+  }
+
+  /**
+   * Done / Start a new plate sit in front of the plate's row H, centred on it, and turn with it: from the fitted grid
+   * once fitted, else from the stand-in plate's own pose (so a plate placed anywhere never covers them).
+   */
+  private placeControls(): void {
+    const tr = this.controlsUI.getSceneObject().getTransform();
+    if (!this.controlsBaseRot) this.controlsBaseRot = tr.getWorldRotation();
+    const w = (id: string) => (this.geometry.isFitted() ? this.geometry.wellWorldPosition(id) : null) || this.plateView.getDefaultWellWorldPosition(id);
+    const a1 = w("A1");
+    const col = w("A2").sub(a1).normalize();
+    const row = w("B1").sub(a1).normalize();
+    const mid = w("H6").add(w("H7")).uniformScale(0.5);
+    tr.setWorldPosition(mid.add(row.uniformScale(CONTROLS_FRONT_OF_ROW_H_CM)).add(new vec3(0, CONTROLS_BELOW_TOP_CM, 0)));
+    const yaw = Math.atan2(-col.z, col.x);
+    tr.setWorldRotation(quat.angleAxis(yaw, vec3.up()).multiply(this.controlsBaseRot));
+  }
+  private controlsBaseRot: quat | null = null;
 
   // ======================= Per-frame visibility =======================
 
@@ -466,7 +497,7 @@ export class WellLitMain extends BaseScriptComponent {
       if (!col1) {
         visible = false;
       } else {
-        const pos = col1.add(new vec3(ARROW_OFFSET_FROM_COL1.x, ARROW_OFFSET_FROM_COL1.y, ARROW_OFFSET_FROM_COL1.z));
+        const pos = this.gridOffset(col1, ARROW_OFFSET_FROM_COL1);
         this.rackView.setArrow(true, pos);
       }
     }

@@ -178,10 +178,15 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
   }
 
   /** Move the root to a world position; rotation (scene-authored tilt) is kept. */
-  public setAnchorWorld(position: vec3): void {
+  public setAnchorWorld(position: vec3, yawRad?: number): void {
     if (!position) return
-    this.getSceneObject().getTransform().setWorldPosition(position)
+    const tr = this.getSceneObject().getTransform()
+    if (!this.baseRotation) this.baseRotation = tr.getWorldRotation()
+    tr.setWorldPosition(position)
+    // Turn with the fitted plate (yaw about world up), keeping the scene-authored bench tilt.
+    if (yawRad !== undefined) tr.setWorldRotation(quat.angleAxis(yawRad, vec3.up()).multiply(this.baseRotation))
   }
+  private baseRotation: quat | null = null
 
   /** Show/hide the whole label by toggling the host root. */
   public setVisible(visible: boolean): void {

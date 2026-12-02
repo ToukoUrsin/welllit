@@ -11,7 +11,7 @@ import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {WellLitVisibility} from "../Scripts/WellLitVisibility"
 import {PLATE_SIZE_CM} from "../Scripts/WellLitSceneContracts"
-import {getMain, log, fitViaApi, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
+import {getMain, log, fitViaApi, sleep, nextFrame, findSceneObjectByName, colAxis, rowAxis} from "./WellLitTestKit"
 
 const ARROW_HALF_LEN = 0.75 // WellLitRackView builds a 1.5 cm arrow
 const r2 = (n: number) => Math.round(n * 100) / 100
@@ -81,16 +81,19 @@ export class WellLitC6RackArrowScenario extends Scenario {
         const rack = rackSo.getTransform().getWorldPosition()
         const toRack = new vec3(rack.x - p.x, 0, rack.z - p.z).normalize()
         const tail = p.sub(dir.uniformScale(ARROW_HALF_LEN))
-        const corners = main.plateView.getPlateCornersWorld()
-        let plateLeft = 1e9
-        for (const c of corners) plateLeft = Math.min(plateLeft, c.x)
+        // Plate frame (the plate can sit at any yaw): u = cm along the columns from A1, v = cm along the rows from A1.
+        // The plate's left edge is 1.45 cm before column 1 (u = -1.45).
+        const a1w = main.getWellWorldPosition("A1")
+        const cA = colAxis(main)
+        const rA = rowAxis(main)
         const col1 = main.getWellWorldPosition(well.charAt(0) + "1")
         const benchTop = main.getWellWorldPosition("A1").y - PLATE_SIZE_CM.y
         return {
           well: st.nextWell, tube: st.tubeGlowIndex, tubeInView: inView(tubeAt()), plateVisible: st.plateVisible,
           rowInView: inView(col1) && inView(main.getWellWorldPosition(well.charAt(0) + "12")) && inView(p),
           arrow: st.arrowVisible, arrowEnabled: arrowSo.isEnabledInHierarchy,
-          pos: v3(p), tailX: r2(tail.x), plateLeftX: r2(plateLeft), rowZ: r2(col1.z), aboveBench: r2(p.y - benchTop),
+          pos: v3(p), tailU: r2(tail.sub(a1w).dot(cA)), plateLeftU: -1.45, posV: r2(p.sub(a1w).dot(rA)),
+          rowV: r2(col1.sub(a1w).dot(rA)), aboveBench: r2(p.y - benchTop),
           dirToRack: Math.round(dir.dot(toRack) * 1000) / 1000, dirX: r2(dir.x),
         }
       }
@@ -102,8 +105,8 @@ export class WellLitC6RackArrowScenario extends Scenario {
       expect(away.arrow).toBe(true)
       expect(away.arrowEnabled).toBe(true)
       // At the plate's left edge: tail just outside the plate (within 1 cm), centre on the lit row, flat on the bench.
-      expect(away.tailX <= away.plateLeftX && away.tailX >= away.plateLeftX - 1.0).toBe(true)
-      expect(Math.abs(away.pos[2] - away.rowZ) < 0.02).toBe(true)
+      expect(away.tailU <= away.plateLeftU && away.tailU >= away.plateLeftU - 1.0).toBe(true)
+      expect(Math.abs(away.posV - away.rowV) < 0.02).toBe(true)
       expect(away.aboveBench >= 0 && away.aboveBench <= 0.15).toBe(true)
       expect(away.dirToRack > 0.999).toBe(true)
       expect(away.dirX < 0).toBe(true)
@@ -120,9 +123,9 @@ export class WellLitC6RackArrowScenario extends Scenario {
       expect(moved.tubeInView).toBe(false)
       expect(moved.arrow).toBe(true)
       expect(moved.arrowEnabled).toBe(true)
-      expect(Math.abs(moved.pos[2] - moved.rowZ) < 0.02).toBe(true)
-      expect(Math.abs((moved.pos[2] - away.pos[2]) - 0.9) < 0.02).toBe(true)
-      expect(moved.tailX <= moved.plateLeftX && moved.tailX >= moved.plateLeftX - 1.0).toBe(true)
+      expect(Math.abs(moved.posV - moved.rowV) < 0.02).toBe(true)
+      expect(Math.abs((moved.posV - away.posV) - 0.9) < 0.02).toBe(true)
+      expect(moved.tailU <= moved.plateLeftU && moved.tailU >= moved.plateLeftU - 1.0).toBe(true)
       expect(moved.dirToRack > 0.999).toBe(true)
 
       // Turn back to the start view: the tube comes back into view and the arrow goes away.
