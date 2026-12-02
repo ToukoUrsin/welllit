@@ -17,6 +17,7 @@ import {WellLitE2TipNoiseSweepScenario} from "./WellLitE2TipNoiseSweepScenario"
 import {WellLitE3FitErrorSweepScenario} from "./WellLitE3FitErrorSweepScenario"
 import {WellLitF1MouseDragScenario} from "./WellLitF1MouseDragScenario"
 import {WellLitF2MouseDragFromRestScenario} from "./WellLitF2MouseDragFromRestScenario"
+import {WellLitX1RecordingCoordsScenario} from "./WellLitX1RecordingCoordsScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -39,5 +40,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "e3-fit-error-sweep", typename: WellLitE3FitErrorSweepScenario.getTypeName()},
     {id: "f1-mouse-drag", typename: WellLitF1MouseDragScenario.getTypeName()},
     {id: "f2-mouse-drag-from-rest", typename: WellLitF2MouseDragFromRestScenario.getTypeName()},
+    {id: "x1-recording-coords", typename: WellLitX1RecordingCoordsScenario.getTypeName()},
   ]
 }
