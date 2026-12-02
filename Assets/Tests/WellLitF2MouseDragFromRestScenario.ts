@@ -5,6 +5,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {MouseInteractor} from "InteractionKit.lspkg/Core/MouseInteractor/MouseInteractor"
+import {FAR_HOVER_CM} from "../Scripts/WellLitPreviewPipette"
 import {getMain, snap, log, fitViaApi, aboveWell, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
 
 const FRAMES = 3
@@ -70,10 +71,10 @@ export class WellLitF2MouseDragFromRestScenario extends Scenario {
     // A point on the pipette body as it lies on the bench (top face, 4 cm from its centre toward the tip).
     const bodyPoint = pipTr.getWorldTransform().multiplyPoint(new vec3(0, 3.0, -4))
     log(`F2 rest root=${rest} press on body at ${bodyPoint}`)
-    const a1 = await drag("from REST to A1", bodyPoint, aboveWell(main, "A1", 1))
+    const a1 = await drag("from REST to A1", bodyPoint, aboveWell(main, "A1", FAR_HOVER_CM))
     // Second drag from where it was released: press on the body ~6 cm above the tip.
     const tip1 = main.previewPipette.getTipWorldPosition()
-    const a2 = await drag("from release to A2", tip1.add(new vec3(0, 6, 0)), aboveWell(main, "A2", 1))
+    const a2 = await drag("from release to A2", tip1.add(new vec3(0, 6, 0)), aboveWell(main, "A2", FAR_HOVER_CM))
     const s = snap(main)
     log(`F2 RESULT A1=${a1.res} tipDown=${a1.minDown.toFixed(2)} vis=${a1.vis} | A2=${a2.res} tipDown=${a2.minDown.toFixed(2)} vis=${a2.vis} | next=${s.nextWell}`)
 

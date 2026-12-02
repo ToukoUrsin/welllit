@@ -7,6 +7,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {MouseInteractor} from "InteractionKit.lspkg/Core/MouseInteractor/MouseInteractor"
+import {FAR_HOVER_CM} from "../Scripts/WellLitPreviewPipette"
 import {getMain, snap, log, fitViaApi, aboveWell, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
 
 const FRAMES_PER_STEP = 3
@@ -85,7 +86,7 @@ export class WellLitF1MouseDragScenario extends Scenario {
       await nextFrame()
       pip.manip.useFilter = filt
       await fitViaApi(main)
-      const r1 = await mouseDrag(`REPRO plane-drag OFF useFilter=${filt}, A1`, aboveWell(main, "A1", 1), true)
+      const r1 = await mouseDrag(`REPRO plane-drag OFF useFilter=${filt}, A1`, aboveWell(main, "A1", FAR_HOVER_CM), true)
       const r1Visible = inView(pipTr.getWorldPosition()) || inView(main.previewPipette.getTipWorldPosition())
       log(`F1 REPRO useFilter=${filt} result=${r1} visibleAfterRelease=${r1Visible}`)
     }
@@ -96,9 +97,9 @@ export class WellLitF1MouseDragScenario extends Scenario {
     main.newPlate() // resets the pipette to its bench spot
     await nextFrame()
     await fitViaApi(main)
-    const a1 = await mouseDrag("FIX A1", aboveWell(main, "A1", 1), true)
+    const a1 = await mouseDrag("FIX A1", aboveWell(main, "A1", FAR_HOVER_CM), true)
     const v1 = inView(pipTr.getWorldPosition()) || inView(main.previewPipette.getTipWorldPosition())
-    const a2 = await mouseDrag("FIX A2 (from where it was released)", aboveWell(main, "A2", 1), true)
+    const a2 = await mouseDrag("FIX A2 (from where it was released)", aboveWell(main, "A2", FAR_HOVER_CM), true)
     const v2 = inView(pipTr.getWorldPosition()) || inView(main.previewPipette.getTipWorldPosition())
     const s = snap(main)
     log(`F1 FIX A1=${a1} visible=${v1} A2=${a2} visible=${v2} next=${s.nextWell} done=${s.doneWells.length}`)

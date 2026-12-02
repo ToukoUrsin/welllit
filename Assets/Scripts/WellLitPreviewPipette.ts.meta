@@ -60,6 +60,6 @@
     - '// @input SceneObject proxyMesh {"hint":"Placeholder box mesh; hidden when the silhouette is built"}'
     - '// @input bool hideProxyMesh = true {"hint":"Disable proxyMesh once the MeshBuilder silhouette is built"}'
     - '// @input bool buildSilhouette = true {"hint":"Build the MeshBuilder micropipette silhouette"}'
-    - '// @input float minTipClearanceCm = 0.5 {"hint":"Minimum tip height above the surface (cm)", "widget":"slider", "min":0, "max":3, "step":0.1}'
+    - '// @input float minTipClearanceCm = 0.2 {"hint":"Minimum tip height above the surface (cm)", "widget":"slider", "min":0, "max":3, "step":0.1}'
     - '// @input bool farFieldPlaneDrag = true {"hint":"Far-field grabs (preview mouse, hand ray) slide the pipette on the bench plane under the pointer"}'
     - // @input bool debugLog

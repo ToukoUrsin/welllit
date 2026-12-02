@@ -2543,7 +2543,6 @@
   ScriptInputsDefault:
     hideProxyMesh: true
     buildSilhouette: true
-    minTipClearanceCm: true
     farFieldPlaneDrag: true
     debugLog: true
   ScriptTypesDefault:
@@ -2554,7 +2553,7 @@
       proxyMesh: !<reference.SceneObject> 6f946c2f-bc04-48b0-917b-545b70c85d0b
       hideProxyMesh: true
       buildSilhouette: true
-      minTipClearanceCm: 0.500000
+      minTipClearanceCm: 0.200000
       farFieldPlaneDrag: true
       debugLog: false
   ScriptTypes:

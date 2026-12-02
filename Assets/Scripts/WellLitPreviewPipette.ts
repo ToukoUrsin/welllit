@@ -20,8 +20,9 @@ const GRIP_LOCAL_Y = 1.6;
 /** Parked (after a release) the pipette stands up about its tip, like a real pipette at a well, so its
  *  body does not lie across the plate toward the user and cover the Done button. */
 const PARK_TILT_DEG = 80;
-/** Far-field (mouse) grab: tip hover height above the plate (or the bench before fitting), cm. */
-const FAR_HOVER_CM = 1.0;
+/** Far-field (mouse) grab: tip-end hover height above the plate top (or the bench before fitting), cm. Kept low
+ *  (just above the well rims) so at eye height the tip, the pointer cursor and the aim outline line up on one well. */
+export const FAR_HOVER_CM = 0.2;
 
 @component
 export class WellLitPreviewPipette extends BaseScriptComponent implements TipSource {
@@ -46,7 +47,7 @@ export class WellLitPreviewPipette extends BaseScriptComponent implements TipSou
   @input
   @widget(new SliderWidget(0, 3, 0.1))
   @hint("Minimum tip height above the surface (cm)")
-  minTipClearanceCm: number = 0.5;
+  minTipClearanceCm: number = 0.2;
 
   @input
   @hint("Far-field grabs (preview mouse, hand ray) slide the pipette on the bench plane under the pointer")
