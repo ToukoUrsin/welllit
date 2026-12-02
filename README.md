@@ -12,7 +12,7 @@ A Lens for Snap Spectacles (SPECS) that lights the next well to fill on a 96-wel
 
 The hit rule itself: **1,598 of 1,598** test releases within 4 mm of a well centre counted for that well, across all 94 wells. **0 of 376** releases 6 mm off diagonally counted for anything. (LEAF scenario `e1-hit-rule-sweep`: per well, the centre, 2 mm and 4 mm off in 8 directions, and 6 mm off on the 4 diagonals. Wells are 9 mm apart.)
 
-All 16 LEAF scenarios pass in the Lens Studio 5.25.1 preview: one per done criterion, a fit at three plate poses, the rack arrow, voice done, undo, a design check, the hit-rule sweep, a tracking-error sweep, a fit-error sweep, a simulated-hand drag and two mouse drags.
+All 16 LEAF scenarios pass in the Lens Studio 5.25.1 preview: one per done criterion, a fit at three plate poses, the rack arrow, voice done, undo, a design check, the hit-rule sweep, a tracking-error sweep, a fit-error sweep, a simulated-hand drag and two mouse drags. (`Assets/Tests/LeafIndex.ts` also registers a recording helper, `x1-recording-coords`, and an older camera-turn variant, `c4b-camera-turn`; neither is counted.)
 
 Reproduce:
 1. Open this folder in Lens Studio 5.25.1 with the LEAF plugin installed.
