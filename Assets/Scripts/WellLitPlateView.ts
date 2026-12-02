@@ -41,8 +41,10 @@ export class WellLitPlateView extends BaseScriptComponent {
   @input @widget(new ColorWidget()) aimColor: vec4 = new vec4(1.0, 0.72, 0.15, 1.0);
   @input debugLog: boolean = false;
 
-  private cornerTappedEvent = new Event<string>();
-  readonly onCornerTapped: PublicApi<string> = this.cornerTappedEvent;
+  /** A pinch or click on the plate's top surface during fitting, at its world hit point (A1 first, then H12). */
+  private plateTappedEvent = new Event<vec3>();
+  readonly onPlateTapped: PublicApi<vec3> = this.plateTappedEvent;
+  private tapSurface: SceneObject = null;
 
   private outlineObj: SceneObject = null;
   private nextRing: SceneObject = null;
@@ -97,6 +99,8 @@ export class WellLitPlateView extends BaseScriptComponent {
     this.buildFitTarget(this.fitTargetH12, "H12");
     this.fitTargetA1.enabled = true;
     this.fitTargetH12.enabled = false;
+    this.buildTapSurface();
+    this.tapSurface.enabled = true;
 
     // 4. Markers.
     // Lit well: bright thick ring + soft halo (~2x well size). Halo = two pale rings just below the
@@ -162,30 +166,56 @@ export class WellLitPlateView extends BaseScriptComponent {
     this.targetRings[id] = ring;
     this.targetMats[id] = mat;
 
-    const collider = target.createComponent("Physics.ColliderComponent") as ColliderComponent;
+    // Hint only: no collider or Interactable. A tap anywhere on the plate top counts, at its hit point.
+  }
+
+  /** Thin box collider + Interactable covering the plate top (child of the plate, so it follows the plate's pose). */
+  private buildTapSurface(): void {
+    const so = global.scene.createSceneObject("PlateTapSurface");
+    so.setParent(this.sceneObject);
+    // Top face of the box at the plate top (PLATE_TOP_LOCAL_Y), so a ray hits the plate surface itself.
+    so.getTransform().setLocalPosition(new vec3(0, PLATE_TOP_LOCAL_Y - 0.1, 0));
+    so.getTransform().setLocalRotation(quat.quatIdentity());
+    const collider = so.createComponent("Physics.ColliderComponent") as ColliderComponent;
     const shape = Shape.createBoxShape();
-    shape.size = new vec3(1.8, 0.6, 1.8);
+    shape.size = new vec3(PLATE_SIZE_CM.x, 0.2, PLATE_SIZE_CM.z);
     collider.shape = shape;
-    target.createComponent(Interactable.getTypeName());
+    so.createComponent(Interactable.getTypeName());
+    so.enabled = false;
+    this.tapSurface = so;
   }
 
   private onStart(): void {
-    this.wireTarget(this.fitTargetA1, "A1");
-    this.wireTarget(this.fitTargetH12, "H12");
-  }
-
-  private wireTarget(target: SceneObject, id: string): void {
-    const it = target.getComponent(Interactable.getTypeName()) as Interactable;
+    const it = this.tapSurface ? (this.tapSurface.getComponent(Interactable.getTypeName()) as Interactable) : null;
     if (!it) {
-      print("WellLitPlateView: no Interactable on fit target " + id);
+      print("WellLitPlateView: no Interactable on the plate tap surface");
       return;
     }
-    it.onHoverEnter.add(() => this.setTargetHover(id, true));
-    it.onHoverExit.add(() => this.setTargetHover(id, false));
-    it.onTriggerEnd.add(() => {
-      if (this.debugLog) print("WellLitPlateView: corner tapped " + id);
-      this.cornerTappedEvent.invoke(id);
-    });
+    it.onTriggerStart.add((e: any) => this.onSurfaceTap(e));
+  }
+
+  /** Passes the hit point of a pinch / click on the plate top; taps that miss the plate never reach here. */
+  private onSurfaceTap(e: any): void {
+    const it = e ? e.interactor : null;
+    let p: vec3 | null = it ? it.targetHitPosition : null;
+    if (!p && it && it.targetHitInfo && it.targetHitInfo.hit) p = it.targetHitInfo.hit.position;
+    if (!p) {
+      print("WellLitPlateView: plate tap without a hit point; ignored");
+      return;
+    }
+    // Inside the plate's footprint (plate-local X/Z), else ignore.
+    const local = this.getTransform().getInvertedWorldTransform().multiplyPoint(p);
+    if (Math.abs(local.x) > PLATE_SIZE_CM.x / 2 + 0.01 || Math.abs(local.z) > PLATE_SIZE_CM.z / 2 + 0.01) {
+      print("WellLitPlateView: tap outside the plate; ignored");
+      return;
+    }
+    if (this.debugLog) print("WellLitPlateView: plate tapped at " + p.toString());
+    this.plateTappedEvent.invoke(p);
+  }
+
+  /** Test hook (LEAF): true while the plate top takes fit taps. */
+  isTapSurfaceActive(): boolean {
+    return !!this.tapSurface && !isNull(this.tapSurface) && this.tapSurface.enabled;
   }
 
   private setTargetHover(id: string, hover: boolean): void {
@@ -256,6 +286,8 @@ export class WellLitPlateView extends BaseScriptComponent {
     if (this.fitTargetH12 && !isNull(this.fitTargetH12)) this.fitTargetH12.enabled = h12;
     if (!a1) this.setTargetHover("A1", false);
     if (!h12) this.setTargetHover("H12", false);
+    // The plate top takes taps only while fitting (A1 or H12 still to tap).
+    if (this.tapSurface && !isNull(this.tapSurface)) this.tapSurface.enabled = a1 || h12;
   }
 
   setOutlineVisible(visible: boolean): void {

@@ -8,6 +8,7 @@ import {DiagnosticRecorder} from "Leaf.lspkg/Diagnostic/DiagnosticRecorder"
 import {IKBodyInteractor} from "Leaf.lspkg/Interactors/interactor/ik/IKBodyInteractor"
 import {WellLitMain, WellLitSnapshot} from "../Scripts/WellLitMain"
 import {VoiceSource} from "../Scripts/WellLitVoice"
+import {MouseInteractor} from "InteractionKit.lspkg/Core/MouseInteractor/MouseInteractor"
 
 export const SEP = " · "
 export const FIT_STATUS = "Plate fitted" + SEP + "94 wells" + SEP + "CDC FINAL.TPL"
@@ -119,3 +120,45 @@ export function sameList(a: string[], b: string[]): boolean {
 }
 
 export {sleep, nextFrame, waitUntil, findSceneObjectByName}
+
+/**
+ * Puts the world camera at the brief's start view (the pose Preview 1 is left at), with DeviceTracking paused so it
+ * does not rewrite the pose. Returns a function that restores the camera and tracking.
+ */
+export function startView(main: WellLitMain): () => void {
+  const so = main.camera ? main.camera.getSceneObject() : null
+  if (!so) return () => {}
+  const tr = so.getTransform()
+  const tracking = so.getComponent("Component.DeviceTracking")
+  const was = tracking ? tracking.enabled : false
+  const p0 = tr.getWorldPosition()
+  const r0 = tr.getWorldRotation()
+  if (tracking) tracking.enabled = false
+  const eye = new vec3(-0.6, 6, 10)
+  const target = new vec3(-0.6, -38.6, -53)
+  tr.setWorldPosition(eye)
+  tr.setWorldRotation(quat.lookAt(eye.sub(target).normalize(), vec3.up()))
+  return () => {
+    tr.setWorldPosition(p0)
+    tr.setWorldRotation(r0)
+    if (tracking) tracking.enabled = was
+  }
+}
+
+/**
+ * Clicks a world point with Interaction Kit's real MouseInteractor (the preview mouse): moves its cursor to the
+ * point's screen position, presses and releases, so IK itself raycasts and triggers whatever is under the cursor.
+ * Needs real user input left on (__leaf__disable_user_input=false), like the F scenarios.
+ */
+export async function mouseClickAt(main: WellLitMain, world: vec3, framesPerStep: number = 3): Promise<void> {
+  const so = findSceneObjectByName("MouseInteractor")
+  if (!so) throw new Error("MouseInteractor not found")
+  const mi = so.getComponent(MouseInteractor.getTypeName()) as any
+  const sc = main.camera.worldSpaceToScreenSpace(world)
+  mi.touchRayProvider.cursorPosition = new vec2(sc.x, sc.y)
+  for (let i = 0; i < framesPerStep; i++) await nextFrame()
+  mi.isDown = true
+  for (let i = 0; i < framesPerStep; i++) await nextFrame()
+  mi.isDown = false
+  for (let i = 0; i < framesPerStep; i++) await nextFrame()
+}

@@ -139,7 +139,8 @@ export class WellLitMain extends BaseScriptComponent {
       this.setAim(null);
       this.lastDispenseResult = this.dispenseAt(tip);
     });
-    this.plateView.onCornerTapped.add((id: string) => this.tapWell(id));
+    // Fit from where the user actually taps: first tap on the plate top = A1, second = H12, at their hit points.
+    this.plateView.onPlateTapped.add((p: vec3) => this.onPlateTap(p));
     this.controlsUI.onDone.add(() => this.pressDone());
     this.controlsUI.onNewPlate.add(() => this.newPlate());
     if (this.standInTagsUI) this.standInTagsUI.setTagsVisible(true);
@@ -151,9 +152,9 @@ export class WellLitMain extends BaseScriptComponent {
   // ======================= Public test API (LEAF) =======================
 
   /**
-   * During fitting: 'A1' then 'H12' fits the plate. Same path as a FitTarget pinch.
+   * During fitting: 'A1' then 'H12' fits the plate. A pinch / click on the plate top calls this with its hit point.
    * tapWorldPos (optional): where the tap landed. With it, the fit uses the tap's X/Z for that corner (the plate top
-   * height stays the stand-in plate's); without it (the FitTarget pinch today) the corner is the stand-in plate's
+   * height stays the stand-in plate's); without it (test helpers only) the corner is the stand-in plate's
    * known well centre. Fit = A1 is the origin, the A1->H12 direction sets the rotation, and its length / sqrt(11^2+7^2)
    * sets the well pitch (scale is fitted, not fixed at 9 mm).
    */
@@ -177,6 +178,12 @@ export class WellLitMain extends BaseScriptComponent {
       this.log("plate fitted");
     }
     this.refresh();
+  }
+
+  /** A pinch / click on the plate top during fitting: the first is A1, the second H12, each at its hit point. */
+  private onPlateTap(hit: vec3): void {
+    if (!this.started || this.state.phase !== "fitting") return;
+    this.tapWell(this.state.a1Tapped ? "H12" : "A1", hit);
   }
 
   /** Corner for the fit: the tap's X/Z when given, on the stand-in plate's top; else the plate's known well centre. */
