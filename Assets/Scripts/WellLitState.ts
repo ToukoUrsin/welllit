@@ -116,8 +116,8 @@ export class WellLitState {
       case "wrong":
         return `That's ${this.lastWrongWell}. Next is ${next}.`;
       case "heard":
-        // Voice feedback: an extra short first line above the normal step label (well/step info unchanged).
-        return `Heard "${this.heardWord}"` + SEP + formatStepLabel(t);
+        // Voice feedback: an extra short last line below the normal step label (well/step info unchanged).
+        return formatStepLabel(t) + SEP + `Heard "${this.heardWord}"`;
       case "step":
       default:
         return formatStepLabel(t);

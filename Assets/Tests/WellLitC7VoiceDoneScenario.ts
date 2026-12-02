@@ -1,5 +1,5 @@
 // C7 Hands-free done by voice. The Lens listens (VoiceSource) only while running; a final transcript that is just
-// "done" or "next" runs the Done path and, for 1.5 s, the label gets a first line 'Heard "done"' above the normal
+// "done" or "next" runs the Done path and, for 1.5 s, the label gets a last line 'Heard "done"' below the normal
 // step label. This test swaps in a VoiceSource that feeds transcripts (no speech is faked inside the Lens: the
 // production source is the ASR Module) and checks step, dots, counts, label and heard text after each:
 //   before the fit: "done" -> nothing (not listening)
@@ -44,7 +44,7 @@ class FeedVoiceSource implements VoiceSource {
   }
 }
 
-const stripHeard = (label: string) => label.replace(/^Heard "[^"]*" · /, "")
+const stripHeard = (label: string) => label.replace(/ · Heard "[^"]*"$/, "")
 
 @component
 export class WellLitC7VoiceDoneScenario extends Scenario {
@@ -93,9 +93,11 @@ export class WellLitC7VoiceDoneScenario extends Scenario {
         const delivered = voice.feed(text, isFinal)
         await nextFrame()
         const a = look()
-        const firstLine = WellLitStepLabelUI.formatForDisplay(a.ui).split("\n")[0]
+        const lines = WellLitStepLabelUI.formatForDisplay(a.ui).split("\n")
+        const lastLine = lines[lines.length - 1]
         const row: any = {say: text, final: isFinal, delivered: delivered, phase: a.phase, step: a.step, done: a.done,
-          dots: a.dots, wrong: a.wrong, label: a.label, firstLine: a.label ? firstLine : "", advanced: a.step - b.step}
+          dots: a.dots, wrong: a.wrong, label: a.label, lastLine: a.label ? lastLine : "", lines: a.label ? lines.length : 0,
+          advanced: a.step - b.step}
         expect(a.step).toBe(b.step + (expectAdvance ? 1 : 0))
         expect(a.done).toBe(b.done + (expectAdvance ? 1 : 0))
         expect(a.dots).toBe(b.dots + (expectAdvance ? 1 : 0))
@@ -104,10 +106,14 @@ export class WellLitC7VoiceDoneScenario extends Scenario {
           const t = TRANSFERS[a.step]
           const stepLabel = formatStepLabel(t)
           expect(a.next).toBe(t.wellId)
-          // Heard feedback: label = 'Heard "<word>" · <step label>', shown as an extra first line.
-          expect(a.label).toBe(`Heard "${expectWord}" · ${stepLabel}`)
+          // Heard feedback: label = '<step label> · Heard "<word>"', shown as an extra LAST line under the step label
+          // (the step label's own lines stay first, unchanged).
+          expect(a.label).toBe(`${stepLabel} · Heard "${expectWord}"`)
           expect(a.ui).toBe(a.label)
-          expect(firstLine).toBe(`Heard "${expectWord}"`)
+          expect(lastLine).toBe(`Heard "${expectWord}"`)
+          const stepLines = WellLitStepLabelUI.formatForDisplay(stepLabel).split("\n")
+          expect(lines.length).toBe(stepLines.length + 1)
+          expect(lines.slice(0, stepLines.length).join("\n")).toBe(stepLines.join("\n"))
           // The extra line must not shrink the label below the 0.8 cm text rule (same measure as d1).
           await nextFrame()
           const heardCm = main.stepLabelUI.textSize * main.stepLabelUI.getFitScale() * CM_PER_FONT_UNIT
@@ -174,7 +180,7 @@ export class WellLitC7VoiceDoneScenario extends Scenario {
         paced: paced,
         beforeFit: {listening: pre.listening, delivered: rows[0].delivered, step: rows[0].step},
         steps: rows.slice(1, 6).map((r) => `${r.say}${r.final ? "" : "(partial)"}=>${r.advanced > 0 ? "+1" : "0"} step${r.step} dots${r.dots}` +
-          (r.advanced > 0 ? ` first line '${r.firstLine}'` : "")),
+          (r.advanced > 0 ? ` last line '${r.lastLine}' (${r.lines} lines, ${r.heardCm} cm)` : "")),
         heardRevertsTo: rows[1].after1_8s,
         afterLoaded: {phase: end.phase, listening: end.listening, delivered: rows[6].delivered, done: endSay.done, dots: endSay.dots},
         voiceStarts: voice.starts, voiceStops: voice.stops, wrong: endSay.wrong,

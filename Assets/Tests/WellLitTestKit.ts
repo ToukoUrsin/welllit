@@ -7,6 +7,7 @@ import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {DiagnosticRecorder} from "Leaf.lspkg/Diagnostic/DiagnosticRecorder"
 import {IKBodyInteractor} from "Leaf.lspkg/Interactors/interactor/ik/IKBodyInteractor"
 import {WellLitMain, WellLitSnapshot} from "../Scripts/WellLitMain"
+import {VoiceSource} from "../Scripts/WellLitVoice"
 
 export const SEP = " · "
 export const FIT_STATUS = "Plate fitted" + SEP + "94 wells" + SEP + "CDC FINAL.TPL"
@@ -15,13 +16,37 @@ export function log(msg: string): void {
   print("[WLTEST] " + msg)
 }
 
+/**
+ * Voice source used under test: it keeps the listening state but never hears anything, and it never starts the real
+ * ASR Module. Starting real ASR in the preview without a signed-in Lens Studio pops a "Login is required for testing
+ * of the VoiceML API" dialog over the preview, so no scenario lets it start. (c7 installs its own feeding source.)
+ */
+export class SilentVoiceSource implements VoiceSource {
+  private listening = false
+  start(_onTranscript: (text: string, isFinal: boolean) => void): void {
+    this.listening = true
+  }
+  stop(): void {
+    this.listening = false
+  }
+  isListening(): boolean {
+    return this.listening
+  }
+}
+
+/** WellLitMain of this run, with the silent voice source installed (once per run) so the real ASR never starts. */
 export function getMain(): WellLitMain {
   const root = findSceneObjectByName("WellLitRoot")
   if (!root) throw new Error("WellLitRoot not found")
   const main = root.getComponent(WellLitMain.getTypeName()) as WellLitMain
   if (!main) throw new Error("WellLitMain component not found on WellLitRoot")
+  if (installedFor !== main) {
+    main.setVoiceSourceForTest(new SilentVoiceSource())
+    installedFor = main
+  }
   return main
 }
+let installedFor: WellLitMain | null = null
 
 export function snap(main: WellLitMain): WellLitSnapshot {
   return main.getState()

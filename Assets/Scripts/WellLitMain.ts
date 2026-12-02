@@ -470,7 +470,7 @@ export class WellLitMain extends BaseScriptComponent {
     this.voiceDoneCount++;
     this.log('voice "' + text + '" -> done');
     this.pressDone();
-    // Feedback where the eyes already are: for HEARD_SECONDS the label gets a first line 'Heard "done"'.
+    // Feedback where the eyes already are: for HEARD_SECONDS the label gets a last line 'Heard "done"'.
     // (Not when the plate just completed -- the end line says it all.)
     if (this.state.phase === "running" && this.state.stepIndex === step + 1) {
       this.state.labelMode = "heard";

@@ -145,9 +145,10 @@ export class WellLitStepLabelUI extends BaseScriptComponent {
    */
   public static formatForDisplay(text: string): string {
     if (!text) return ""
-    // Voice feedback: 'Heard "done" · <step label>' -> 'Heard "done"' on its own first line, then the step label.
-    const heard = /^(Heard "[^"]*") · (.+)$/.exec(text)
-    if (heard) return heard[1] + "\n" + WellLitStepLabelUI.formatForDisplay(heard[2])
+    // Voice feedback: '<step label> · Heard "done"' -> the step label, then 'Heard "done"' on its own last line
+    // (last, so it never reaches toward the pipette stand and its tag behind the label).
+    const heard = /^(.+) · (Heard "[^"]*")$/.exec(text)
+    if (heard) return WellLitStepLabelUI.formatForDisplay(heard[1]) + "\n" + heard[2]
     // "<well> · <group> · <dilution> · <n> of <N>" -> "<well> · <group>" / "<dilution>" / "<n> of <N>"
     // (QC has no dilution: "<well> · <group>" / "<n> of <N>").
     const sep = " · "
