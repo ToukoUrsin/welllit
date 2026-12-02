@@ -1,9 +1,10 @@
 // F1 Mouse drag: drives InteractionKit's real MouseInteractor (the preview mouse) by setting its cursor
 // (TouchRayProvider.cursorPosition, normally fed by TouchStart/Move events) and its pressed state, so IK
 // itself targets, triggers and manipulates the pipette with an Indirect (pointer-ray) interactor.
-// Part 1 (repro): farFieldPlaneDrag off -> InteractableManipulation's indirect translation moves the pipette.
-// Part 2 (fix):   farFieldPlaneDrag on  -> the pipette slides on the bench plane under the pointer;
-//                 drag tip to A1, release (dispense), then a second drag from there to A2.
+// The pipette slides on the bench plane under the pointer (farFieldPlaneDrag, the Lens's default): drag the tip to A1,
+// release (dispense), then a second drag from where it was let go to A2. Every step is asserted. (An earlier version also
+// re-ran the old pre-fix path -- InteractableManipulation's indirect translation -- for comparison without asserting it;
+// that path is not used by the Lens, so it was removed.)
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {MouseInteractor} from "InteractionKit.lspkg/Core/MouseInteractor/MouseInteractor"
@@ -11,6 +12,7 @@ import {FAR_HOVER_CM} from "../Scripts/WellLitPreviewPipette"
 import {getMain, snap, log, fitViaApi, aboveWell, sleep, nextFrame, findSceneObjectByName} from "./WellLitTestKit"
 
 const FRAMES_PER_STEP = 3
+let lastAim: string | null = null
 
 @component
 export class WellLitF1MouseDragScenario extends Scenario {
@@ -51,8 +53,7 @@ export class WellLitF1MouseDragScenario extends Scenario {
       let worst = ""
       for (let k = 1; k <= steps; k++) {
         const f = k / steps
-        // Plane drag (fix): the tip goes under the pointer, so steer the cursor straight to the tip target.
-        // Indirect manipulation (repro): same cursor path.
+        // Plane drag The tip goes under the pointer, so steer the cursor straight to the tip target.
         setCursorAt(grip.add(tipTarget.sub(grip).uniformScale(f)))
         await frames(FRAMES_PER_STEP)
         const r = pipTr.getWorldPosition()
@@ -62,6 +63,7 @@ export class WellLitF1MouseDragScenario extends Scenario {
       }
       const tipHeldEnd = main.getState().tipHeld
       const aim = main.getState().aimWell
+      lastAim = aim
       let res = "held"
       if (release) {
         const before = snap(main)
@@ -78,32 +80,22 @@ export class WellLitF1MouseDragScenario extends Scenario {
       return res
     }
 
-    // ---- Part 1: reproduce with the plane drag off (InteractableManipulation indirect translation),
-    //      once with its one-euro filter on (the pre-PipetteGrip setting) and once with it off. ----
-    pip.farFieldPlaneDrag = false
-    for (const filt of [true, false]) {
-      main.newPlate()
-      await nextFrame()
-      pip.manip.useFilter = filt
-      await fitViaApi(main)
-      const r1 = await mouseDrag(`REPRO plane-drag OFF useFilter=${filt}, A1`, aboveWell(main, "A1", FAR_HOVER_CM), true)
-      const r1Visible = inView(pipTr.getWorldPosition()) || inView(main.previewPipette.getTipWorldPosition())
-      log(`F1 REPRO useFilter=${filt} result=${r1} visibleAfterRelease=${r1Visible}`)
-    }
-    pip.manip.useFilter = false
-
-    // ---- Part 2: the fix ----
+    // The Lens's far-field (mouse) grab: the pipette slides on the hover plane with the tip under the pointer.
     pip.farFieldPlaneDrag = true
     main.newPlate() // resets the pipette to its bench spot
     await nextFrame()
     await fitViaApi(main)
-    const a1 = await mouseDrag("FIX A1", aboveWell(main, "A1", FAR_HOVER_CM), true)
+    const a1 = await mouseDrag("A1", aboveWell(main, "A1", FAR_HOVER_CM), true)
     const v1 = inView(pipTr.getWorldPosition()) || inView(main.previewPipette.getTipWorldPosition())
-    const a2 = await mouseDrag("FIX A2 (from where it was released)", aboveWell(main, "A2", FAR_HOVER_CM), true)
+    const aim1 = lastAim
+    const a2 = await mouseDrag("A2 (from where it was released)", aboveWell(main, "A2", FAR_HOVER_CM), true)
     const v2 = inView(pipTr.getWorldPosition()) || inView(main.previewPipette.getTipWorldPosition())
+    const aim2 = lastAim
     const s = snap(main)
-    log(`F1 FIX A1=${a1} visible=${v1} A2=${a2} visible=${v2} next=${s.nextWell} done=${s.doneWells.length}`)
+    log(`F1 RESULT A1=${a1} aim=${aim1} visible=${v1} A2=${a2} aim=${aim2} visible=${v2} next=${s.nextWell} done=${s.doneWells.length}`)
 
+    expect(aim1).toBe("A1")
+    expect(aim2).toBe("A2")
     expect(a1).toBe("correct")
     expect(v1).toBe(true)
     expect(a2).toBe("correct")
