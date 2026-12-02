@@ -1,6 +1,7 @@
 import {scenariosIndex} from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator"
 import {ScenarioMetadata} from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata"
 import {WellLitC1FitScenario} from "./WellLitC1FitScenario"
+import {WellLitC1bFitAnyPoseScenario} from "./WellLitC1bFitAnyPoseScenario"
 import {WellLitC2RightWellScenario} from "./WellLitC2RightWellScenario"
 import {WellLitC2bPipetteDragScenario} from "./WellLitC2bPipetteDragScenario"
 import {WellLitC3WrongWellScenario} from "./WellLitC3WrongWellScenario"
@@ -21,6 +22,7 @@ export class LeafIndex extends BaseScriptComponent {
   @scenariosIndex
   static scenariosIndex: ScenarioMetadata[] = [
     {id: "c1-fit", typename: WellLitC1FitScenario.getTypeName()},
+    {id: "c1b-fit-any-pose", typename: WellLitC1bFitAnyPoseScenario.getTypeName()},
     {id: "c2-right-well", typename: WellLitC2RightWellScenario.getTypeName()},
     {id: "c2b-pipette-drag", typename: WellLitC2bPipetteDragScenario.getTypeName()},
     {id: "c3-wrong-well", typename: WellLitC3WrongWellScenario.getTypeName()},

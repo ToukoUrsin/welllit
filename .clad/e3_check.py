@@ -1,10 +1,14 @@
 # Independent replay of LEAF e3-fit-error-sweep (not Lens code): same mulberry32 seed 11 stream and order, same fit
 # math as WellLitPlateGeometry.fitFromCorners (A1 = origin, A1->H12 direction = rotation, |A1H12| / sqrt(11^2+7^2) =
 # pitch), same hit rule (nearest grid well in the fitted frame, within 4.5 mm, off-grid = miss), same fill order.
-# Plate geometry (cm): A1 at x=-4.95, z=-48.15; column axis +x, row axis +z, pitch 0.9 (stand-in plate, axis-aligned).
+# Plate geometry (cm): stand-in plate centre at (0, -45) moved by the plate pose (default yaw 8 deg about +Y, X +0,
+# Z +2); wells at plate-local x = -4.95 + 0.9*(col-1), z = -3.15 + 0.9*row (pitch 0.9).
 import math
 ROWS, COLS, PITCH, R = 8, 12, 0.9, 0.45   # cm
-A1X, A1Z = -4.95, -48.15
+import sys
+YAW = math.radians(float(sys.argv[1]) if len(sys.argv) > 1 else 8.0)
+OX = float(sys.argv[2]) if len(sys.argv) > 2 else 0.0
+OZ = float(sys.argv[3]) if len(sys.argv) > 3 else 2.0
 FIT_SIGMAS = [0.5, 1, 1.5, 2, 3]
 FITS = 40
 
@@ -18,7 +22,9 @@ for q in range(3):
     order.append((2*q, 12)); order.append((2*q+1, 12))
 assert len(order) == 94
 
-def true_well(r, c): return (A1X + (c - 1) * PITCH, A1Z + r * PITCH)
+def true_well(r, c):
+    lx, lz = -4.95 + (c - 1) * PITCH, -3.15 + r * PITCH
+    return (lx * math.cos(YAW) + lz * math.sin(YAW) + OX, -lx * math.sin(YAW) + lz * math.cos(YAW) - 45 + OZ)
 
 def mulberry32(seed):
     a = seed & 0xffffffff
