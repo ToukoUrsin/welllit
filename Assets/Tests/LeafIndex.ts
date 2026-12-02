@@ -12,6 +12,7 @@ import {WellLitC7VoiceDoneScenario} from "./WellLitC7VoiceDoneScenario"
 import {WellLitD1DesignScenario} from "./WellLitD1DesignScenario"
 import {WellLitE1HitRuleSweepScenario} from "./WellLitE1HitRuleSweepScenario"
 import {WellLitE2TipNoiseSweepScenario} from "./WellLitE2TipNoiseSweepScenario"
+import {WellLitE3FitErrorSweepScenario} from "./WellLitE3FitErrorSweepScenario"
 import {WellLitF1MouseDragScenario} from "./WellLitF1MouseDragScenario"
 import {WellLitF2MouseDragFromRestScenario} from "./WellLitF2MouseDragFromRestScenario"
 
@@ -31,6 +32,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "d1-design-checks", typename: WellLitD1DesignScenario.getTypeName()},
     {id: "e1-hit-rule-sweep", typename: WellLitE1HitRuleSweepScenario.getTypeName()},
     {id: "e2-tip-noise-sweep", typename: WellLitE2TipNoiseSweepScenario.getTypeName()},
+    {id: "e3-fit-error-sweep", typename: WellLitE3FitErrorSweepScenario.getTypeName()},
     {id: "f1-mouse-drag", typename: WellLitF1MouseDragScenario.getTypeName()},
     {id: "f2-mouse-drag-from-rest", typename: WellLitF2MouseDragFromRestScenario.getTypeName()},
   ]

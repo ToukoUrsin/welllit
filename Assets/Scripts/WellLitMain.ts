@@ -95,6 +95,8 @@ export class WellLitMain extends BaseScriptComponent {
   // runs the Done path. Listening only while running (after the fit; stops when loaded or reset).
   private voice: VoiceSource = new AsrVoiceSource();
   private voiceDoneCount = 0;
+  /** Where the A1 tap landed (null = use the plate's known A1 centre). */
+  private a1TapPos: vec3 | null = null;
   /** How long the label shows 'Heard "done"' after a voice command counted. */
   private static readonly HEARD_SECONDS = 1.5;
   private heardTimer: DelayedCallbackEvent;
@@ -148,17 +150,24 @@ export class WellLitMain extends BaseScriptComponent {
 
   // ======================= Public test API (LEAF) =======================
 
-  /** During fitting: 'A1' then 'H12' fits the plate. Same path as a FitTarget pinch. */
-  tapWell(id: string): void {
+  /**
+   * During fitting: 'A1' then 'H12' fits the plate. Same path as a FitTarget pinch.
+   * tapWorldPos (optional): where the tap landed. With it, the fit uses the tap's X/Z for that corner (the plate top
+   * height stays the stand-in plate's); without it (the FitTarget pinch today) the corner is the stand-in plate's
+   * known well centre. Fit = A1 is the origin, the A1->H12 direction sets the rotation, and its length / sqrt(11^2+7^2)
+   * sets the well pitch (scale is fitted, not fixed at 9 mm).
+   */
+  tapWell(id: string, tapWorldPos?: vec3): void {
     if (!this.started) return;
     const r = this.state.tapCorner(id);
     if (r === "a1") {
+      this.a1TapPos = tapWorldPos ? tapWorldPos : null;
       this.plateView.setFitTargetsActive(false, true);
       this.log("A1 tapped");
     } else if (r === "fitted") {
       this.geometry.fitFromCorners(
-        this.plateView.getDefaultWellWorldPosition("A1"),
-        this.plateView.getDefaultWellWorldPosition("H12")
+        this.cornerFor("A1", this.a1TapPos),
+        this.cornerFor("H12", tapWorldPos ? tapWorldPos : null)
       );
       this.plateView.setFitTargetsActive(false, false);
       this.plateView.setOutlineVisible(false);
@@ -168,6 +177,12 @@ export class WellLitMain extends BaseScriptComponent {
       this.log("plate fitted");
     }
     this.refresh();
+  }
+
+  /** Corner for the fit: the tap's X/Z when given, on the stand-in plate's top; else the plate's known well centre. */
+  private cornerFor(id: string, tap: vec3 | null): vec3 {
+    const known = this.plateView.getDefaultWellWorldPosition(id);
+    return tap ? new vec3(tap.x, known.y, tap.z) : known;
   }
 
   /** The dispense rule. TipSource.onRelease routes here. */
