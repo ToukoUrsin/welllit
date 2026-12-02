@@ -4,7 +4,8 @@ import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility
 
 /**
  * WellLitStandInTagsUI — passive view.
- * Puts a light "preview stand-in" label on each scene-authored tag host.
+ * Shows ONE small, faint note near the bench's front-left corner: "Preview stand-ins: bench, plate, rack, pipette".
+ * The scene-authored tag hosts (BenchTag, PlateTag, RackTag, PipetteTag) are kept but stay empty and hidden.
  * Hosts are wired by the bootstrap as an array (PipetteTag lives under the Pipette
  * stand-in, not under StandInTagsRoot, so it moves with it).
  * Each label sits on a runtime child of its host that lies on the bench tilted toward
@@ -38,6 +39,15 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
   tagTiltDeg: number = -65
 
   private static readonly TAG_RECT = new vec2(5, 1.6)
+  // The one stand-ins note: two short lines, ~0.7 cm text (100 font units ~ 1 cm), grey and faint, flat on the bench
+  // at its front-left in view (rect centre; left-aligned text starts ~13 cm left of the plate centre line).
+  private static readonly NOTE_TEXT = "Preview stand-ins:\nbench, plate, rack, pipette"
+  private static readonly NOTE_SIZE = 70
+  private static readonly NOTE_RECT = new vec2(12, 2.2)
+  private static readonly NOTE_WORLD = new vec3(-7.2, -39.5, -31.5)
+  private static readonly NOTE_COLOR = new vec4(0.78, 0.81, 0.85, 1)
+  private static readonly NOTE_OPACITY = 0.4
+  private noteHost: SceneObject | null = null
   private static readonly TEXT_COLOR = new vec4(0.94, 0.97, 1.0, 1)
   // Lift so the tilted rect's lower half clears the bench surface.
   private static readonly LIFT_CM = 0.45
@@ -62,44 +72,27 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
       return
     }
 
-    const text = this.tagText && this.tagText.length > 0 ? this.tagText : "preview stand-in"
-    const size =
-      this.tagTextSize > 0 && this.tagTextSize !== WellLitStandInTagsUI.LEGACY_SIZE && this.tagTextSize !== 60
-        ? this.tagTextSize
-        : 50
-    const opacity = this.tagOpacity > 0 ? Math.min(1, this.tagOpacity) : 0.8
+    // ONE small, low-contrast note near the front-left corner of the bench replaces the per-object tags (judges:
+    // too many tags in the frame). The scene-authored tag hosts (incl. the pipette's) stay empty and hidden.
+    for (let i = 0; i < hosts.length; i++) if (hosts[i]) this.validHosts.push(hosts[i])
     const tilt = typeof this.tagTiltDeg === "number" && this.tagTiltDeg !== 0 ? this.tagTiltDeg : -65
     this.tagWorldRotation = quat.fromEulerAngles(tilt * MathUtils.DegToRad, 0, 0)
-
-    for (let i = 0; i < hosts.length; i++) {
-      const host = hosts[i]
-      if (!host) {
-        print("[WellLitStandInTagsUI] tagHosts[" + i + "] not wired - skipped")
-        continue
-      }
-      const contentHost = createChildSceneObjectWithParentLayer("StandInTagContent", host)
-      const ct = contentHost.getTransform()
-      ct.setLocalPosition(new vec3(0, WellLitStandInTagsUI.LIFT_CM, 0))
-      ct.setWorldRotation(this.tagWorldRotation)
-
-      // Two short lines ("preview" / "stand-in") keep each tag ~6 cm wide so neighbouring tags
-      // (hosts ~8 cm apart) and the Done button never collide.
-      const display = text.indexOf("\n") < 0 && text.indexOf(" ") > 0 ? text.replace(" ", "\n") : text
-      const content = addContentToElement(contentHost, {
-        text: display,
-        textAlignment: TextAlignment.Center,
-        textSize: size,
-        sizeOverride: WellLitStandInTagsUI.TAG_RECT
-      })
-      // No auto-wrap: line breaks are explicit (auto-wrap + vertical Truncate dropped "stand-in").
-      content.wrapText = false
-      content.useTextColorOverride = true
-      content.textColorOverride = WellLitStandInTagsUI.TEXT_COLOR
-      content.opacity = opacity
-      this.contents.push(content)
-      this.contentHosts.push(contentHost)
-      this.validHosts.push(host)
-    }
+    const noteHost = createChildSceneObjectWithParentLayer("StandInsNote", this.getSceneObject())
+    noteHost.getTransform().setWorldPosition(WellLitStandInTagsUI.NOTE_WORLD)
+    noteHost.getTransform().setWorldRotation(this.tagWorldRotation)
+    const content = addContentToElement(noteHost, {
+      text: WellLitStandInTagsUI.NOTE_TEXT,
+      textAlignment: TextAlignment.Left,
+      textSize: WellLitStandInTagsUI.NOTE_SIZE,
+      sizeOverride: WellLitStandInTagsUI.NOTE_RECT
+    })
+    content.wrapText = false
+    content.useTextColorOverride = true
+    content.textColorOverride = WellLitStandInTagsUI.NOTE_COLOR
+    content.opacity = WellLitStandInTagsUI.NOTE_OPACITY
+    this.contents.push(content)
+    this.contentHosts.push(noteHost)
+    this.noteHost = noteHost
 
     this.applyVisibility()
     this.createEvent("LateUpdateEvent").bind(() => this.keepTagsTilted())
@@ -134,13 +127,19 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
   }
 
   private applyVisibility(): void {
-    // Before onAwake has collected hosts, fall back to the raw input array.
+    // The old per-object tag hosts stay hidden; only the one note follows the visibility flag.
     const hosts = this.validHosts.length > 0 ? this.validHosts : this.tagHosts || []
     for (let i = 0; i < hosts.length; i++) {
       const host = hosts[i]
       if (host) {
-        host.enabled = this.visible
+        host.enabled = false
       }
     }
+    if (this.noteHost && !isNull(this.noteHost)) this.noteHost.enabled = this.visible
+  }
+
+  /** Test hook: the note's text, or "" when hidden. */
+  public getNoteText(): string {
+    return this.noteHost && !isNull(this.noteHost) && this.noteHost.isEnabledInHierarchy ? WellLitStandInTagsUI.NOTE_TEXT : ""
   }
 }

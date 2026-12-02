@@ -41,6 +41,9 @@
     outlineRoot: false
     rimColor: false
     ringColor: false
+    standInOffsetXCm: false
+    standInOffsetZCm: false
+    standInYawDeg: false
     wrongColor: false
   ScriptTypesHidden:
     {}
@@ -63,6 +66,9 @@
       rimColor: !<Vec4> {x: 0.780000, y: 0.840000, z: 0.900000, w: 1.000000}
       haloColor: !<Vec4> {x: 0.620000, y: 0.930000, z: 1.000000, w: 1.000000}
       aimColor: !<Vec4> {x: 1.000000, y: 0.720000, z: 0.150000, w: 1.000000}
+      standInYawDeg: !<float> 8.000000
+      standInOffsetXCm: !<float> 0.000000
+      standInOffsetZCm: !<float> 2.000000
       debugLog: false
   ScriptTypes:
     -
@@ -80,4 +86,7 @@
     - '// @input vec4 rimColor = {0.86,0.88,0.9,1} {"widget":"color"}'
     - '// @input vec4 haloColor = {0.62,0.93,1,1} {"widget":"color"}'
     - '// @input vec4 aimColor = {1,0.72,0.15,1} {"widget":"color"}'
+    - '// @input float standInYawDeg = 8 {"hint":"Stand-in plate yaw on the bench (degrees)"}'
+    - '// @input float standInOffsetXCm {"hint":"Stand-in plate X offset (cm, + = right)"}'
+    - '// @input float standInOffsetZCm = 2 {"hint":"Stand-in plate Z offset (cm, + = toward the camera)"}'
     - // @input bool debugLog

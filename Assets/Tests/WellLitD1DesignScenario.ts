@@ -45,6 +45,13 @@ export class WellLitD1DesignScenario extends Scenario {
     expect(arrowDrawn).toBe(!tubeInView)
     expect(snap(main).arrowVisible).toBe(arrowDrawn)
 
+    // Stand-in tags: ONE note in the frame ("Preview stand-ins: bench, plate, rack, pipette"), no per-object tags.
+    const note = main.standInTagsUI ? main.standInTagsUI.getNoteText() : ""
+    const perObjectTag = findSceneObjectByName("StandInTagContent")
+    log(`D1 stand-in note: "${note.replace("\n", " ")}" perObjectTags=${perObjectTag ? "present" : "none"}`)
+    expect(note.replace("\n", " ")).toBe("Preview stand-ins: bench, plate, rack, pipette")
+    expect(perObjectTag === null || perObjectTag === undefined).toBe(true)
+
 
     // Overlay height check: an overlay must sit on the same surface as the lit ring (world Y within 0.05 cm) and be
     // centred on the well the hit rule picked (X/Z within 0.05 cm), so at eye height it shows on that well.
