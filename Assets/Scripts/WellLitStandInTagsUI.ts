@@ -39,12 +39,12 @@ export class WellLitStandInTagsUI extends BaseScriptComponent {
   tagTiltDeg: number = -65
 
   private static readonly TAG_RECT = new vec2(5, 1.6)
-  // The one stand-ins note: two short lines, ~0.7 cm text (100 font units ~ 1 cm), grey and faint, flat on the bench
-  // at its front-left in view (rect centre; left-aligned text starts ~13 cm left of the plate centre line).
+  // The one stand-ins note: two short lines, ~0.4 cm text (100 font units ~ 1 cm), grey and faint, flat on the bench
+  // at its front-left in view, in front of the rack and left of the plate (rect centre).
   private static readonly NOTE_TEXT = "Preview stand-ins:\nbench, plate, rack, pipette"
-  private static readonly NOTE_SIZE = 70
-  private static readonly NOTE_RECT = new vec2(12, 2.2)
-  private static readonly NOTE_WORLD = new vec3(-7.2, -39.5, -31.5)
+  private static readonly NOTE_SIZE = 40
+  private static readonly NOTE_RECT = new vec2(7.5, 1.3)
+  private static readonly NOTE_WORLD = new vec3(-9.4, -39.6, -34.5)
   private static readonly NOTE_COLOR = new vec4(0.78, 0.81, 0.85, 1)
   private static readonly NOTE_OPACITY = 0.4
   private noteHost: SceneObject | null = null
