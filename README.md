@@ -3,7 +3,7 @@
 A Lens for Snap Spectacles (SPECS) that lights the next well to fill on a 96-well ELISA plate, in the order of a real CDC plate template, so you don't lose your place while pipetting.
 
 - Live page: https://hk-learn-specs.fly.dev
-- Video (2 min 40 s): https://youtu.be/K79PcU1N6tk
+- Video (2 min 44 s): https://youtu.be/Wi9VZU6b_k8
 - Entry for [Learn AR with SPECS](https://learn-specs.devpost.com/) on Devpost
 
 ## The number
