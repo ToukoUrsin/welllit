@@ -19,13 +19,25 @@ export function isDoneCommand(text: string): boolean {
 
 /** "done" / "next" when the transcript is just that word (case, punctuation, outer spaces ignored), else null. */
 export function doneCommandWord(text: string): string | null {
+  const w = voiceCommandWord(text);
+  return w === "done" || w === "next" ? w : null;
+}
+
+/** "undo" / "back" when the transcript is just that word, else null. */
+export function undoCommandWord(text: string): string | null {
+  const w = voiceCommandWord(text);
+  return w === "undo" || w === "back" ? w : null;
+}
+
+/** The transcript as one bare command word (done / next / undo / back), or null for anything else. */
+function voiceCommandWord(text: string): string | null {
   if (!text) return null;
   const t = text
     .toLowerCase()
     .replace(/[^a-z0-9\s']/g, " ") // punctuation -> space ("Done." "DONE!" "done?")
     .replace(/\s+/g, " ")
     .trim();
-  return t === "done" || t === "next" ? t : null;
+  return t === "done" || t === "next" || t === "undo" || t === "back" ? t : null;
 }
 
 const STATUS_NAMES: { [code: number]: string } = {};

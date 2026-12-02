@@ -40,15 +40,23 @@ export class WellLitControlsUI extends BaseScriptComponent {
   // Additive display: no dark backing. Buttons use the transparent Ghost style plus a light outline.
   private static readonly OUTLINE_COLOR = new vec4(0.85, 0.95, 1.0, 1)
   private static readonly OUTLINE_W_CM = 0.09
+  // Undo sits right of the 4 cm Done button with a 0.3 cm gap.
+  private static readonly UNDO_W_CM = 2.6
+  private static readonly UNDO_X_CM = 2 + 0.3 + 2.6 / 2
 
   private onDoneEvent = new Event<void>()
   public readonly onDone: PublicApi<void> = this.onDoneEvent.publicApi()
+
+  private onUndoEvent = new Event<void>()
+  public readonly onUndo: PublicApi<void> = this.onUndoEvent.publicApi()
 
   private onNewPlateEvent = new Event<void>()
   public readonly onNewPlate: PublicApi<void> = this.onNewPlateEvent.publicApi()
 
   private doneButton: Button | null = null
   private newPlateButton: Button | null = null
+  private undoButton: Button | null = null
+  private undoHost: SceneObject | null = null
   private doneContent: ElementContent | null = null
   private newPlateContent: ElementContent | null = null
 
@@ -70,6 +78,15 @@ export class WellLitControlsUI extends BaseScriptComponent {
     this.doneButton = this.buildButton(this.doneButtonHost, new vec3(4, 1.6, 1), "Ghost")
     this.doneButton.onTriggerUp.add(() => this.handleDone())
     this.doneContent = this.buildContent(this.doneButtonHost, "Done", this.doneIcon, "doneIcon")
+
+    // Undo: a small text button right of Done, on its own child host of ControlsRoot.
+    this.undoHost = global.scene.createSceneObject("UndoButtonHost")
+    this.undoHost.setParent(this.getSceneObject())
+    this.undoHost.getTransform().setLocalPosition(new vec3(WellLitControlsUI.UNDO_X_CM, 0, 0))
+    this.undoHost.getTransform().setLocalRotation(quat.quatIdentity())
+    this.undoButton = this.buildButton(this.undoHost, new vec3(WellLitControlsUI.UNDO_W_CM, 1.6, 1), "Ghost")
+    this.undoButton.onTriggerUp.add(() => this.handleUndo())
+    this.buildContent(this.undoHost, "Undo", null, "")
 
     this.newPlateButton = this.buildButton(this.newPlateButtonHost, new vec3(7.5, 1.6, 1), "Ghost")
     this.newPlateButton.onTriggerUp.add(() => this.handleNewPlate())
@@ -115,6 +132,11 @@ export class WellLitControlsUI extends BaseScriptComponent {
     this.handleDone()
   }
 
+  /** Test hook (LEAF): same path as pinching Undo. */
+  public pressUndo(): void {
+    this.handleUndo()
+  }
+
   /** Test hook (LEAF): same path as pinching Start a new plate. */
   public pressNewPlate(): void {
     this.handleNewPlate()
@@ -146,7 +168,7 @@ export class WellLitControlsUI extends BaseScriptComponent {
   }
 
   private buildContent(host: SceneObject, text: string, icon: Texture, inputName: string): ElementContent {
-    if (!icon) {
+    if (!icon && inputName) {
       print("[WellLitControlsUI] " + inputName + " not wired; using text-only button")
     }
     const content = addContentToElement(
@@ -171,6 +193,9 @@ export class WellLitControlsUI extends BaseScriptComponent {
     if (this.doneButtonHost && this.doneButton) {
       this.doneButtonHost.enabled = this.doneVisible
     }
+    // Undo shows and works with Done (running); it is hidden when the plate is loaded.
+    if (this.undoButton) this.undoButton.inactive = !this.doneEnabled
+    if (this.undoHost) this.undoHost.enabled = this.doneVisible
     if (this.newPlateButtonHost && this.newPlateButton) {
       this.newPlateButtonHost.enabled = this.newPlateVisible
     }
@@ -181,6 +206,13 @@ export class WellLitControlsUI extends BaseScriptComponent {
       return
     }
     this.onDoneEvent.invoke()
+  }
+
+  private handleUndo(): void {
+    if (!this.doneVisible || !this.doneEnabled) {
+      return
+    }
+    this.onUndoEvent.invoke()
   }
 
   private handleNewPlate(): void {

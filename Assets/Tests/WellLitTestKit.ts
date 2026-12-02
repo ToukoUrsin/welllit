@@ -35,6 +35,30 @@ export class SilentVoiceSource implements VoiceSource {
   }
 }
 
+/** Test voice source: delivers fed transcripts only while the Lens has it started. */
+export class FeedVoiceSource implements VoiceSource {
+  private cb: ((text: string, isFinal: boolean) => void) | null = null
+  starts = 0
+  stops = 0
+  start(onTranscript: (text: string, isFinal: boolean) => void): void {
+    this.cb = onTranscript
+    this.starts++
+  }
+  stop(): void {
+    if (this.cb) this.stops++
+    this.cb = null
+  }
+  isListening(): boolean {
+    return this.cb !== null
+  }
+  /** Returns whether the transcript was delivered (i.e. the Lens was listening). */
+  feed(text: string, isFinal: boolean): boolean {
+    if (!this.cb) return false
+    this.cb(text, isFinal)
+    return true
+  }
+}
+
 /** WellLitMain of this run, with the silent voice source installed (once per run) so the real ASR never starts. */
 export function getMain(): WellLitMain {
   const root = findSceneObjectByName("WellLitRoot")

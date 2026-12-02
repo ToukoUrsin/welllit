@@ -16,7 +16,7 @@ import { WellLitStatusLineUI } from "./WellLitStatusLineUI";
 import { WellLitControlsUI } from "./WellLitControlsUI";
 import { WellLitStandInTagsUI } from "./WellLitStandInTagsUI";
 import { TipSource } from "./WellLitTipSource";
-import { VoiceSource, AsrVoiceSource, doneCommandWord } from "./WellLitVoice";
+import { VoiceSource, AsrVoiceSource, doneCommandWord, undoCommandWord } from "./WellLitVoice";
 import { WellLitState, Phase } from "./WellLitState";
 import { WellLitPlateGeometry } from "./WellLitPlateGeometry";
 import { WellLitVisibility } from "./WellLitVisibility";
@@ -147,6 +147,7 @@ export class WellLitMain extends BaseScriptComponent {
     this.plateView.onPlateTapped.add((p: vec3) => this.onPlateTap(p));
     this.controlsUI.onDone.add(() => this.pressDone());
     this.controlsUI.onNewPlate.add(() => this.newPlate());
+    this.controlsUI.onUndo.add(() => this.undo());
     if (this.standInTagsUI) this.standInTagsUI.setTagsVisible(true);
     if (this.debugColliders) this.setColliderDebugAll(this.getSceneObject(), true);
     this.started = true;
@@ -264,6 +265,21 @@ export class WellLitMain extends BaseScriptComponent {
     this.voice.stop();
     this.voice = src;
     if (wasListening) this.startVoice();
+  }
+
+  /**
+   * Undo (button or voice "undo"/"back"): un-counts the last counted well, removes its dot and lights it again; the
+   * label says 'Undid A2. Next is A2.' for 1.5 s. At step 0 the label says there is nothing to undo, briefly.
+   * Returns the well un-counted, or null.
+   */
+  undo(): string | null {
+    if (!this.started || this.state.phase !== "running") return null;
+    const id = this.state.undo();
+    if (id) this.plateView.removeLastDoneWell();
+    this.refresh();
+    this.heardTimer.reset(WellLitMain.HEARD_SECONDS);
+    this.log("undo -> " + (id ? id : "nothing"));
+    return id;
   }
 
   newPlate(): void {
@@ -517,6 +533,10 @@ export class WellLitMain extends BaseScriptComponent {
 
   /** A final transcript that is just "done" or "next" runs the Done path (pressDone); anything else is ignored. */
   private onVoiceTranscript(text: string, isFinal: boolean): void {
+    if (isFinal && undoCommandWord(text) && this.state.phase === "running") {
+      this.undo();
+      return;
+    }
     const word = isFinal ? doneCommandWord(text) : null;
     if (!word || this.state.phase !== "running") return;
     const step = this.state.stepIndex;
@@ -534,7 +554,9 @@ export class WellLitMain extends BaseScriptComponent {
   }
 
   private onHeardElapsed(): void {
-    if (this.state.labelMode !== "heard") return; // a release or look-back already replaced it
+    // Back to the step label after a heard / undo / nothing-to-undo message (unless a release or look-back already did).
+    const m = this.state.labelMode;
+    if (m !== "heard" && m !== "undo" && m !== "nothingToUndo") return;
     this.state.labelMode = "step";
     this.refresh();
   }

@@ -10,7 +10,7 @@ import { Transfer, TRANSFERS, formatStepLabel } from "./WellLitPlateLayout";
 export type Phase = "fitting" | "fitted" | "running" | "complete";
 export type SubmitResult = "correct" | "wrong" | "ignored";
 export type CornerResult = "a1" | "fitted" | "ignored";
-export type LabelMode = "step" | "wrong" | "heard";
+export type LabelMode = "step" | "wrong" | "heard" | "undo" | "nothingToUndo";
 
 const SEP = " · ";
 
@@ -24,6 +24,8 @@ export class WellLitState {
   labelMode: LabelMode = "step";
   /** Voice command word shown for a moment after it counted ("done" / "next"); used when labelMode is "heard". */
   heardWord: string | null = null;
+  /** Well the last undo un-counted (labelMode "undo"). */
+  lastUndoWell: string | null = null;
 
   reset(): void {
     this.phase = "fitting";
@@ -96,6 +98,25 @@ export class WellLitState {
   }
 
   /** Plate back in view: show the full step label (well, contents, dilution, count), never a bare "next:". */
+  /**
+   * Un-counts the last counted well (running only): it is no longer done, becomes the lit well again, and the label
+   * says so. At step 0 there is nothing to undo (label says that). The wrong-well count is not changed.
+   */
+  undo(): string | null {
+    if (this.phase !== "running") return null;
+    if (this.stepIndex <= 0) {
+      this.labelMode = "nothingToUndo";
+      return null;
+    }
+    this.stepIndex--;
+    const id = TRANSFERS[this.stepIndex].wellId;
+    this.doneWells.delete(id);
+    this.lastUndoWell = id;
+    this.lastWrongWell = null;
+    this.labelMode = "undo";
+    return id;
+  }
+
   markLookBack(): void {
     if (this.phase !== "running") {
       return;
@@ -115,6 +136,10 @@ export class WellLitState {
     switch (this.labelMode) {
       case "wrong":
         return `That's ${this.lastWrongWell}. Next is ${next}.`;
+      case "undo":
+        return `Undid ${this.lastUndoWell}. Next is ${next}.`;
+      case "nothingToUndo":
+        return `Nothing to undo. Next is ${next}.`;
       case "heard":
         // Voice feedback: an extra short last line below the normal step label (well/step info unchanged).
         return formatStepLabel(t) + SEP + `Heard "${this.heardWord}"`;

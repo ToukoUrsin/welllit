@@ -10,39 +10,14 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {ScenarioConfig} from "Leaf.lspkg/Scenarios/scenario/ScenarioConfig"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {VoiceSource} from "../Scripts/WellLitVoice"
 import {TRANSFERS, formatStepLabel} from "../Scripts/WellLitPlateLayout"
 import {WellLitStepLabelUI} from "../Scripts/WellLitStepLabelUI"
-import {getMain, log, fitViaApi, sleep, nextFrame} from "./WellLitTestKit"
+import {getMain, log, fitViaApi, sleep, nextFrame, FeedVoiceSource} from "./WellLitTestKit"
 
 const PACE_MS = 2500
 const HEARD_MS = 1500
 /** Font units -> cm, as measured for d1-design-checks (1.04 cm at size 90, fit 1). */
 const CM_PER_FONT_UNIT = 1.04 / 90
-
-/** Test voice source: delivers fed transcripts only while the Lens has it started. */
-class FeedVoiceSource implements VoiceSource {
-  private cb: ((text: string, isFinal: boolean) => void) | null = null
-  starts = 0
-  stops = 0
-  start(onTranscript: (text: string, isFinal: boolean) => void): void {
-    this.cb = onTranscript
-    this.starts++
-  }
-  stop(): void {
-    if (this.cb) this.stops++
-    this.cb = null
-  }
-  isListening(): boolean {
-    return this.cb !== null
-  }
-  /** Returns whether the transcript was delivered (i.e. the Lens was listening). */
-  feed(text: string, isFinal: boolean): boolean {
-    if (!this.cb) return false
-    this.cb(text, isFinal)
-    return true
-  }
-}
 
 const stripHeard = (label: string) => label.replace(/ · Heard "[^"]*"$/, "")
 

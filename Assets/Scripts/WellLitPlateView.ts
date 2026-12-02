@@ -380,6 +380,13 @@ export class WellLitPlateView extends BaseScriptComponent {
     d.enabled = true;
   }
 
+  /** Removes the most recent done dot (undo). Dots are added in counting order, so the last one is the last well. */
+  removeLastDoneWell(): void {
+    if (this.doneCount <= 0) return;
+    this.doneCount--;
+    this.dots[this.doneCount].enabled = false;
+  }
+
   clearDoneWells(): void {
     for (let i = 0; i < this.dots.length; i++) this.dots[i].enabled = false;
     this.doneCount = 0;
